@@ -24,7 +24,7 @@ Static: `grep` for `signal|timeout|Content-Length` across `src/` finds only `max
 
 ## Impact
 
-Remote denial of service of the MCP server process, triggerable by any URL an agent is induced to convert — the prompt-injection scenario is the primary MCP threat model. Affected deployments: any MCP client attaching this server.
+Request-level resource exhaustion demonstrated: indefinite hang and unbounded buffering. Process-wide OOM is plausible (infinite stream ⇒ unbounded growth) but not measured. Triggerable by any URL an agent is induced to convert — the prompt-injection scenario is the primary MCP threat model.
 
 ## Suggested fix
 

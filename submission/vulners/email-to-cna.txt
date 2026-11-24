@@ -3,7 +3,7 @@
 # NOTE: two findings — per policy this may be ONE email covering both clearly separated,
 # or two emails. Prefer two emails (one CVE request each) for clean CNA processing.
 
-Subject: CVE request — mcp-markdownify-server: SSRF in git-repo-to-markdown (High, CVSS 8.2) + unbounded fetch DoS in URL tools (Medium, CVSS 6.5)
+Subject: CVE request — mcp-markdownify-server: SSRF in git-repo-to-markdown (High, CVSS 7.4) + unbounded fetch DoS in URL tools (Medium, CVSS 6.5)
 
 Body: send submission/vulncheck/email-to-disclosure.txt content, amended to list
 BOTH findings with their own severity/CVSS/CWE blocks, OR send two separate emails

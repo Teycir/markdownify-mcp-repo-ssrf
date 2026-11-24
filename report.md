@@ -193,7 +193,7 @@ Static: no `signal`, `timeout`, or size check exists anywhere on the fetch path 
 
 #### Impact
 
-- Remote, unauthenticated-in-practice DoS of the MCP server process (OOM kill or permanent hang of the tool call), triggerable by any URL the agent is induced to convert — including prompt-injection scenarios, which is the primary MCP threat model.
+- Request-level resource exhaustion of the MCP server is demonstrated (indefinite hang; unbounded body buffering). Process-wide memory exhaustion is technically plausible — an infinite stream grows the buffer without bound — but a measured OOM was not performed. Triggerable by any URL the agent is induced to convert, including prompt-injection scenarios.
 - No upstream issue covers this: #34 (closed) was `maxBuffer` on markitdown *stdout*, a different path.
 
 #### Steps to reproduce
