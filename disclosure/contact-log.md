@@ -5,7 +5,7 @@ Channel: GitHub private vulnerability reporting (no SECURITY.md / public email f
 
 | # | Contact | Address | Purpose | Status | Date (UTC) | Reference |
 |---|---------|---------|---------|--------|------------|-----------|
-| 1 | zcaceres (vendor) | GitHub private vuln report | Vendor notice + report + evidence | pending | TBD | advisory URL TBD |
+| 1 | zcaceres (vendor) | GitHub private vuln report | Vendor notice + report + evidence | ready-to-submit | 2026-11-24 | API POST /private-vulnerability-reporting returned 404 (token lacks scope); paste-ready body in advisory/vendor-report.md; web form: github.com/zcaceres/markdownify-mcp/security/advisories/new |
 | 2 | VulnCheck | web form | CVE assignment request | pending | TBD | Case ID TBD; package `submission/vulncheck/` |
 | 3 | Vulners (CNA) | cna@vulners.com | CVE ID request | pending | TBD | Message-ID TBD; `submission/vulners/` |
 

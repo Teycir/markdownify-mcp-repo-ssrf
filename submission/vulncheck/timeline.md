@@ -6,6 +6,7 @@
 | 2026-11-24 | Non-blind PoC: bare repo served via git-http-backend on 127.0.0.1:18443 cloned through repomix; `secrets.env` contents returned in output (`evidence/repomix-exfil-output.md`). Negative checks: symlink-following and branch-arg injection — both clean |
 | 2026-11-24 | Report package assembled in this repo (private) |
 | 2026-11-24 | Deeper audit pass: second finding MARKITDOWNIFY-2026-02 (unbounded fetch/DoS) added; hardening notes expanded (isUnconvertedHtml bypass, default-allow file reads, validateUrl bypass variants, SDK pin) |
+| 2026-11-24 | GitHub private vuln report prepared (advisory/vendor-report.md); API submission 404 — web form submission pending |
 | TBD | GitHub private vulnerability report submitted to zcaceres/markdownify-mcp (no SECURITY.md / public email found) — covers BOTH findings in one report |
 | TBD+72h | Vendor acknowledgement deadline |
 | TBD | If no ack: report repo made PUBLIC, VulnCheck form submitted, Vulners CNA email sent |
