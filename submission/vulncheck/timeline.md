@@ -3,6 +3,7 @@
 | Date | Event |
 |---|---|
 | 2026-11-24 | Finding verified live against upstream HEAD `024f97c` (v1.1.0, latest release); PoC run: repomix `git ls-remote` connected to 127.0.0.1 listener through the tool's exact argument path |
+| 2026-11-24 | Non-blind PoC: bare repo served via git-http-backend on 127.0.0.1:18443 cloned through repomix; `secrets.env` contents returned in output (`evidence/repomix-exfil-output.md`). Negative checks: symlink-following and branch-arg injection — both clean |
 | 2026-11-24 | Report package assembled in this repo (private) |
 | TBD | GitHub private vulnerability report submitted to zcaceres/markdownify-mcp (no SECURITY.md / public email found) |
 | TBD+72h | Vendor acknowledgement deadline |

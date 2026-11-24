@@ -40,7 +40,7 @@ Runnable, assertion-gated PoC: `poc/poc.sh` in the report repository.
 ## Impact
 
 - Blind SSRF: git smart-HTTP requests (`GET /<o>/<r>/info/refs?service=git-upload-pack`) reach arbitrary internal HTTPS services from the MCP server's network position (internal admin panels, APIs, cloud metadata endpoints).
-- Non-blind exfiltration: against internal Git hosting (Gitea, GitLab, GitHub Enterprise, git-http-backend) `git clone` succeeds and repomix returns repository file contents in the tool output — internal source code readable through a tool annotated `readOnlyHint: true`.
+- Non-blind exfiltration — VERIFIED 2026-11-24: against internal Git hosting (Gitea, GitLab, GitHub Enterprise, git-http-backend) `git clone` succeeds and repomix returns repository file contents in the tool output — internal source code readable through a tool annotated `readOnlyHint: true`. Reproduced end-to-end against a git-http-backend instance on loopback; `secrets.env` contents appear in the Markdown output (evidence: `repomix-exfil-output.md`).
 - scp-style `git@host:path` URLs also pass (SSH :22); already reported upstream in open PR #135, noted for completeness.
 - Affected deployments: self-hosted MCP agents on corporate machines or cloud VMs — the common case.
 
@@ -50,7 +50,7 @@ Apply the same destination policy used by `safeFetch`/`validateUrl` to repo URLs
 
 ## Disclosure timeline (UTC)
 
-- 2026-11-24 — finding verified live against upstream HEAD 024f97c (v1.1.0, latest); report package assembled
+- 2026-11-24 — finding verified live against upstream HEAD 024f97c (v1.1.0, latest); blind SSRF (loopback connection) AND non-blind exfil (internal repo contents returned in output) both reproduced
 - <vendor contact date — pending>
 - <+72h> — vendor acknowledgement deadline per coordinated-disclosure window
 

@@ -4,7 +4,7 @@
 
 `mcp-markdownify-server` (zcaceres/markdownify-mcp) v1.1.0 @ `024f97c` exposes a `git-repo-to-markdown` tool that passes the caller-supplied `url` to repomix (`git ls-remote` / `git clone --depth 1`). `validateRepoUrl()` only checks the URL *scheme* — it never applies the `private-ip` check that `validateUrl()` performs for the `webpage-to-markdown`/`youtube-to-markdown`/`bing-search-to-markdown` tools. Any MCP client (or prompt-injected agent) can make the server issue git smart-HTTP requests to arbitrary internal HTTPS services, and against internal Git hosting (Gitea/GitLab/GitHub Enterprise) the cloned repository contents are returned in the tool output.
 
-Verified live: `repomix --remote https://127.0.0.1:<port>/owner/repo` completed a TLS handshake with a loopback listener through the exact argument path the MCP tool uses.
+Verified live: `repomix --remote https://127.0.0.1:<port>/owner/repo` completed a TLS handshake with a loopback listener — and a full `git clone` of an internal-style repo succeeded, returning its file contents (`secrets.env`) in the Markdown output. Non-blind exfiltration confirmed.
 
 ## Vulnerabilities found
 

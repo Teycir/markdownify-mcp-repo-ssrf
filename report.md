@@ -8,7 +8,7 @@
 | Engagement dir | `/home/teycir/ResearchAIRedTeam/markdownify-mcp` |
 | Generated (UTC) | 2026-11-24 |
 | Scope | `git-repo-to-markdown` tool URL handling; comparison with `validateUrl` used by fetch-based tools |
-| Status | VERIFIED — destination connection reproduced live on 2026-11-24 |
+| Status | VERIFIED — blind AND non-blind reproduction live on 2026-11-24 (internal repo contents returned in tool output) |
 | Disclosure | Vendor contact pending; VulnCheck pending; Vulners CNA pending |
 
 ## 1. Executive Summary
@@ -91,11 +91,12 @@ Contrast `src/utils.ts:59-69` (`validateUrl`), which additionally calls `is_ip_p
 2. Loopback listener on `127.0.0.1:18998` received a TLS ClientHello when running the exact repomix invocation used by the tool:
    `repomix --remote https://127.0.0.1:18998/owner/repo --style markdown --stdout --quiet`
    → `git ls-remote --heads --tags -- https://127.0.0.1:18998/owner/repo` (see `evidence/`)
+3. **Non-blind exfiltration verified**: a bare repo served over HTTPS via `git-http-backend` on `127.0.0.1:18443` was cloned through the same repomix invocation, and the tool-output-equivalent Markdown contains the repo's `secrets.env` contents (`INTERNAL-SECRET-12345 api_key=sk-live-xyz`). Full output: `evidence/repomix-exfil-output.md`; setup notes: `evidence/git-http-backend-poc.md`.
 
 #### Impact
 
 - **Blind SSRF**: the server issues git smart-HTTP requests (`GET /<owner>/<repo>/info/refs?service=git-upload-pack`) to any internal HTTPS endpoint reachable from the MCP server's network position — internal admin panels, APIs, cloud metadata endpoints (request fires even though git parsing fails).
-- **Non-blind data return**: against internal Git hosting (Gitea, GitLab, GitHub Enterprise, `git-http-backend`), `git clone` succeeds and repomix returns the repository's file contents as Markdown in the tool result — internal source-code exfiltration through a tool annotated `readOnlyHint: true`.
+- **Non-blind data return — VERIFIED**: against internal Git hosting (Gitea, GitLab, GitHub Enterprise, `git-http-backend`), `git clone` succeeds and repomix returns the repository's file contents as Markdown in the tool result — internal source-code exfiltration through a tool annotated `readOnlyHint: true`. Reproduced end-to-end on 2026-11-24 (see evidence).
 - **SSH variant**: `git@host:path` scp-style URLs pass `validateRepoUrl` (no `://` substring) and repomix's `validateGitUrl` accepts `git@` — reaching internal SSH :22. (Already reported upstream in open PR #135; noted here for completeness, not claimed as novel.)
 - Affected demographic: any deployment where the MCP server runs with network reach to internal services — the common case for self-hosted agents on corporate machines or cloud VMs.
 
@@ -127,6 +128,8 @@ See `poc/poc.sh` for an assertion-gated one-shot reproduction.
 | `evidence/EVIDENCE.md` | Finding write-up + verification transcript | see `evidence/SHA256SUMS` |
 | `evidence/isvalidremotevalue.txt` | `isValidRemoteValue` acceptance table | see `evidence/SHA256SUMS` |
 | `evidence/server-18998.log` | Loopback listener log showing inbound git TLS ClientHello | see `evidence/SHA256SUMS` |
+| `evidence/git-http-backend-poc.md` | Non-blind PoC setup + results (internal repo exfil) | see `evidence/SHA256SUMS` |
+| `evidence/repomix-exfil-output.md` | repomix Markdown output containing exfiltrated `secrets.env` | see `evidence/SHA256SUMS` |
 | `poc/poc.sh` | Runnable reproduction script | see `submission/vulncheck/SHA256SUMS` |
 
 #### Recommended fix
