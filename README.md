@@ -83,3 +83,10 @@ Details, evidence, and PoCs: [`report.md`](report.md) · PoC: [`poc/`](poc/) · 
 | 2026-11-24 | Finding verified live; report package assembled |
 | TBD | Vendor contact (GitHub private vulnerability report) |
 | TBD+72h | VulnCheck submission |
+
+## License
+
+This report repository is licensed under the [MIT License](LICENSE).
+It documents vulnerabilities in `mcp-markdownify-server`, which is
+copyright its respective authors — no license is claimed over the
+target software.
