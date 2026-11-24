@@ -9,7 +9,7 @@ FINDING 1 — SSRF in git-repo-to-markdown via unvalidated repository URL
 =====================================================================
 
 Severity: High
-CVSS 3.1: 8.2 — CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:H/I:L/A:N
+CVSS 3.1: 8.2 — CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:H/I:N/A:N
 CWE-918, CWE-20
 
 `validateRepoUrl()` (src/utils.ts:71) checks only URL scheme/remote syntax — no

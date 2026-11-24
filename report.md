@@ -11,6 +11,17 @@
 | Status | VERIFIED — blind AND non-blind reproduction live on 2026-11-24 (internal repo contents returned in tool output) |
 | Disclosure | Vendor contact pending; VulnCheck pending; Vulners CNA pending |
 
+### Versions manifest (all reproduction runs)
+
+| Component | Version |
+|---|---|
+| Target package | mcp-markdownify-server 1.1.0 (`package.json`), commit `024f97cea9a94cd842c445eea4503c442c79bd71` |
+| MCP serverInfo reported by `initialize` | `"0.1.0"` — hardcoded in `src/server.ts:20`, NOT the package version (clarified per review) |
+| repomix | 1.12.0 (resolved from `^1.12.0`) |
+| @modelcontextprotocol/sdk | 1.27.1 (pinned in `bun.lock`) |
+| Runtime used for PoC | Bun v1.3.9 (`bun src/index.ts`); Node v24.18.0 also present |
+| zod | ^4.3.6 |
+
 ## 1. Executive Summary
 
 ### 1.1 Background
@@ -27,10 +38,10 @@ The fetch path received SSRF hardening (CVE-2025-65512 class), but the repositor
 
 | ID | Severity | CVSS 3.1 | CWE | Title |
 |----|----------|----------|-----|-------|
-| MARKITDOWNIFY-2026-01 | High | 8.2 — `CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:H/I:L/A:N` ([calculator](https://www.first.org/cvss/calculator/3.1#CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:H/I:L/A:N)) | CWE-918 | SSRF in `git-repo-to-markdown` — unvalidated repo URL reaches internal network |
+| MARKITDOWNIFY-2026-01 | High | 7.4 — `CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:H/I:N/A:N` ([calculator](https://www.first.org/cvss/calculator/3.1#CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:H/I:N/A:N)) | CWE-918 | SSRF in `git-repo-to-markdown` — unvalidated repo URL reaches internal network |
 | MARKITDOWNIFY-2026-02 | Medium | 6.5 — `CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:N/I:N/A:H` ([calculator](https://www.first.org/cvss/calculator/3.1#CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:N/I:N/A:H)) | CWE-400 | Unbounded fetch body + no timeout in URL tools — memory exhaustion / indefinite hang |
 
-Alternate vector for -01: if the MCP tool is invoked without user interaction in a given deployment (agent auto-invokes), `UI:N` applies and the base score rises to ~9.6. For -02, `UI:N` yields ~7.5.
+Vector rationale: `I:N` (was I:L) — the verified PoC demonstrates read-only clone/fetch; no integrity impact was proven, so it was dropped for defensibility. `S:C` — the SSRF crosses from the MCP server's authority into the internal network's. `UI:R` — requires an agent/client to invoke the tool. `AV:N`/`PR:N` — MCP servers are commonly network-reachable and unauthenticated; score drops to ~5.4 if a deployment requires local authenticated invocation (AV:L). If the tool is auto-invoked without user interaction, `UI:N` yields ~8.7. For -02, `UI:N` yields ~7.5.
 
 ### 1.4 Recommendation Summary
 
@@ -47,9 +58,9 @@ Static review of all TypeScript sources (`src/*.ts`, ~1,340 LOC) plus the vendor
 
 ### MARKITDOWNIFY-2026-01 — SSRF in `git-repo-to-markdown`
 
-**Severity:** High — CVSS 3.1 base score **8.2**
-`CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:H/I:L/A:N`
-([first.org calculator](https://www.first.org/cvss/calculator/3.1#CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:H/I:L/A:N))
+**Severity:** High — CVSS 3.1 base score **7.4**
+`CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:H/I:N/A:N`
+([first.org calculator](https://www.first.org/cvss/calculator/3.1#CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:H/I:N/A:N))
 CWE-918 (Server-Side Request Forgery); secondary CWE-20 (Improper Input Validation).
 
 #### Affected product
@@ -171,11 +182,14 @@ CWE-400 (Uncontrolled Resource Consumption).
 
 `safeFetch()` (`src/Markdownify.ts:83-105`) calls `fetch(currentUrl, { redirect: "manual" })` with **no `AbortSignal`/timeout**, and `toMarkdown()` then calls `response.arrayBuffer()` (`src/Markdownify.ts:124`) buffering the **entire response body into memory with no size cap**. The only `maxBuffer` limits in the file apply to the *markitdown/repomix child-process stdout* — not to the HTTP fetch itself.
 
-#### Verified (static, 2026-11-24)
+#### Verified (dynamic + static, 2026-11-24)
 
-- No `signal`, `timeout`, or size check exists anywhere on the fetch path (`grep` confirms: only `maxBuffer` on `execFileAsync` calls).
-- A URL serving an infinite/slow stream hangs the `tools/call` request indefinitely; a multi-GB body exhausts the Node process heap → crash.
-- Each of up to 10 redirect hops repeats the pattern.
+Dynamic (`evidence/dos-dynamic-20261124.md`, real `tools/call` over stdio):
+- Slow-drip endpoint (~1.3 MB/s forever): `webpage-to-markdown` call still pending after 60 s — **no fetch timeout exists**.
+- 200 MiB body: fully buffered by `response.arrayBuffer()` (markitdown then hit its own stdout cap) — unbounded buffering confirmed; RSS growth not cleanly captured under Bun, OOM argued from code + infinite-stream case.
+- Control: literal `127.0.0.1` URL correctly rejected — the fetch-path guard works for IP literals.
+
+Static: no `signal`, `timeout`, or size check exists anywhere on the fetch path (`grep` confirms: only `maxBuffer` on `execFileAsync` calls). Each of up to 10 redirect hops repeats the pattern.
 
 #### Impact
 

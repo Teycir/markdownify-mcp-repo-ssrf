@@ -1,8 +1,8 @@
 # Vulnerability Details — paste into VulnCheck "Vulnerability Details"
 
 **Severity:** High
-**CVSS 3.1:** 8.2 — `CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:H/I:L/A:N`
-Calculator: https://www.first.org/cvss/calculator/3.1#CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:H/I:L/A:N
+**CVSS 3.1:** 7.4 — `CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:H/I:N/A:N`
+Calculator: https://www.first.org/cvss/calculator/3.1#CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:H/I:N/A:N
 **CWE:** CWE-918 (Server-Side Request Forgery), CWE-20
 
 ## Summary

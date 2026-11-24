@@ -15,7 +15,12 @@ Calculator: https://www.first.org/cvss/calculator/3.1#CVSS:3.1/AV:N/AC:L/PR:N/UI
 2. Invoke `webpage-to-markdown` with that URL through any MCP client.
 3. The `tools/call` request never returns (no timeout) and/or the Node process heap grows until OOM — each of up to 10 redirect hops repeats the pattern.
 
-Static verification: `grep` for `signal|timeout|Content-Length` across `src/` finds only `maxBuffer` on `execFileAsync` calls — nothing bounds the fetch.
+Dynamic verification (2026-11-24, real `tools/call` over stdio — evidence/dos-dynamic-20261124.md):
+- Slow-drip endpoint (~1.3 MB/s): `webpage-to-markdown` call still pending after 60 s — no fetch timeout exists.
+- 200 MiB body: fully buffered via `response.arrayBuffer()` (markitdown then hit its own stdout cap) — unbounded buffering confirmed.
+- Control: literal `127.0.0.1` URL correctly rejected by `validateUrl`.
+
+Static: `grep` for `signal|timeout|Content-Length` across `src/` finds only `maxBuffer` on `execFileAsync` calls — nothing bounds the fetch.
 
 ## Impact
 

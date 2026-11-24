@@ -12,7 +12,7 @@ SSRF in git-repo-to-markdown (unvalidated repo URL, non-blind internal repo exfi
 
 Two security findings in mcp-markdownify-server v1.1.0 (commit 024f97cea9a94cd842c445eea4503c442c79bd71), both verified live on 2026-11-24.
 
-### Finding 1 — SSRF in `git-repo-to-markdown` (High — CVSS 8.2, CWE-918)
+### Finding 1 — SSRF in `git-repo-to-markdown` (High — CVSS 7.4, CWE-918)
 
 `validateRepoUrl()` (src/utils.ts:71-87) validates the repo URL by scheme and remote syntax only — it performs **no destination validation** (no private-IP, loopback, link-local, or DNS-resolution check). The sibling fetch tools are protected by `validateUrl()` (src/utils.ts:59-69) which applies `private-ip`; the repo-clone path (added via issue #35) never received the same egress control.
 
@@ -29,7 +29,7 @@ Two security findings in mcp-markdownify-server v1.1.0 (commit 024f97cea9a94cd84
 
 `safeFetch()` (src/Markdownify.ts:83-105) calls `fetch()` with no `AbortSignal`/timeout, and `toMarkdown()` buffers the entire response via `response.arrayBuffer()` (line 124) with no size cap. The `maxBuffer` limits only cover markitdown/repomix child-process stdout. A URL serving an infinite/slow/multi-GB body hangs the `tools/call` request indefinitely or exhausts the Node heap — remote DoS affecting `webpage-to-markdown`, `youtube-to-markdown`, `bing-search-to-markdown`.
 
-**Suggested fix:** `AbortSignal.timeout()` on fetch + maximum body size (Content-Length check or streaming byte counter, ~50 MB to match markitdown buffer).
+**Verified dynamically:** a slow-drip endpoint kept `tools/call` pending >60 s (no timeout), and a 200 MiB body was fully buffered before conversion. **Suggested fix:** `AbortSignal.timeout()` on fetch + maximum body size (Content-Length check or streaming byte counter, ~50 MB to match markitdown buffer).
 
 ### Reproduction
 

@@ -13,8 +13,11 @@
 import { spawn } from "node:child_process";
 
 const TARGET = process.argv[2] ?? `${process.env.HOME}/ResearchAIRedTeam/markdownify-mcp`;
-const REPO_URL = process.argv[3] ?? "https://127.0.0.1:18443/o/internal.git";
-const NEEDLE = "INTERNAL-SECRET-12345";
+// argv[3] = tool name, argv[4] = JSON arguments, argv[5] = optional assert-substring
+const TOOL = process.argv[3] ?? "git-repo-to-markdown";
+const TOOL_ARGS = process.argv[4] ? JSON.parse(process.argv[4]) : { url: "https://127.0.0.1:18443/o/internal.git" };
+const NEEDLE = process.argv[5] ?? "INTERNAL-SECRET-12345";
+const CALL_TIMEOUT_MS = Number(process.env.MCP_CALL_TIMEOUT_MS ?? 90000);
 
 const server = spawn("bun", ["src/index.ts"], {
   cwd: TARGET,
@@ -53,7 +56,7 @@ function rpc(method: string, params?: any): Promise<any> {
   return new Promise((resolve, reject) => {
     pending.set(id, resolve);
     server.stdin.write(JSON.stringify({ jsonrpc: "2.0", id, method, params }) + "\n");
-    setTimeout(() => reject(new Error(`timeout waiting for ${method}`)), 90000);
+    setTimeout(() => reject(new Error(`timeout waiting for ${method}`)), CALL_TIMEOUT_MS);
   });
 }
 function notify(method: string, params?: any) {
@@ -68,11 +71,8 @@ const init = await rpc("initialize", {
 console.log("[*] initialize ->", init.result?.serverInfo ?? init.error);
 notify("notifications/initialized");
 
-console.log(`[*] tools/call git-repo-to-markdown url=${REPO_URL}`);
-const res = await rpc("tools/call", {
-  name: "git-repo-to-markdown",
-  arguments: { url: REPO_URL },
-});
+console.log(`[*] tools/call ${TOOL} args=${JSON.stringify(TOOL_ARGS)}`);
+const res = await rpc("tools/call", { name: TOOL, arguments: TOOL_ARGS });
 
 const text: string = (res.result?.content ?? [])
   .map((c: any) => c.text ?? "")
