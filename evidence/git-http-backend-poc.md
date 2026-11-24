@@ -49,3 +49,20 @@ exact arguments (src/Markdownify.ts:167-189).
   argv position after the remote name; `-`-prefixed values are treated as
   refspecs, and repomix's `validateGitUrl` blocks `--upload-pack/--receive-pack/
   --config/--exec` in URLs. No injection found.
+
+## End-to-end MCP reproduction (added 2026-11-24)
+
+`poc/mcp-call.ts` spawns the real server (`bun src/index.ts`) and invokes
+`git-repo-to-markdown` over stdio JSON-RPC with the lab URL. Verified output:
+
+```
+[*] initialize -> { name: "mcp-markdownify-server", version: "0.1.0" }
+[*] tools/call git-repo-to-markdown url=https://127.0.0.1:18443/o/internal.git
+[*] isError: false
+[*] output bytes: 1690
+[+] VULNERABLE: tool returned internal repo secret:
+    INTERNAL-SECRET-12345 api_key=sk-live-xyz
+```
+
+Full transcript: `evidence/poc-run-20261124.txt`.
+One-command repro: `./poc/poc.sh <target-clone> <repo-url>`.
