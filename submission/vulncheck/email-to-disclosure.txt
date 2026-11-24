@@ -1,0 +1,31 @@
+CVE request — mcp-markdownify-server: SSRF in git-repo-to-markdown via unvalidated repository URL (High, CVSS 8.2)
+
+Vendor: zcaceres (markdownify-mcp)
+Product: mcp-markdownify-server — https://github.com/zcaceres/markdownify-mcp
+Tested version: v1.1.0, commit 024f97cea9a94cd842c445eea4503c442c79bd71 (latest as of 2026-11-24)
+
+## Finding
+
+SSRF in the `git-repo-to-markdown` MCP tool. `validateRepoUrl()` (src/utils.ts:71) checks only URL scheme/remote syntax — no private-IP, loopback, link-local, or DNS-resolution check — unlike `validateUrl()` which protects the fetch-based tools. An MCP client or prompt-injected agent can supply internal URLs (https://127.0.0.1/..., https://169.254.169.254/..., internal Git hosting), causing git smart-HTTP requests to arbitrary internal services. Against internal Git hosting, cloned repo contents are returned in the tool output.
+
+Severity: High
+CVSS 3.1: 8.2 — CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:H/I:L/A:N
+CWE-918, CWE-20
+
+Verified live: repomix (the exact code path used by the tool) completed a connection to a 127.0.0.1 listener via `git ls-remote https://127.0.0.1:<port>/owner/repo`.
+
+## Reproduction
+
+Runnable PoC + full report: <REPORT-REPO-URL>
+(poc/poc.sh is assertion-gated; run from a clone of the target repo with deps installed)
+
+## Disclosure timeline (UTC)
+
+- 2026-11-24 — finding verified live against upstream HEAD 024f97c
+- <date> — reported to vendor via GitHub private vulnerability report
+- <date+72h> — no vendor acknowledgement; submitting to VulnCheck/Vulners CNA
+
+## Reporter
+
+Teycir — LLM-assisted analysis and drafting; PoC executed and verified live by the reporter.
+Not previously reported to the supplier. Not previously requested from MITRE.

@@ -1,0 +1,7 @@
+# Vulners CNA email draft — send to cna@vulners.com
+# Archive the sent .eml to submission/vulners/sent/ and log Message-ID in contact-log.md
+
+Subject: CVE request — mcp-markdownify-server: SSRF in git-repo-to-markdown via unvalidated repository URL (High, CVSS 8.2)
+
+Body: see submission/vulncheck/email-to-disclosure.txt (same content, addressed to Vulners CNA).
+Note in body: "Also submitted to VulnCheck on <date> — please check for duplicate."

@@ -1,0 +1,7 @@
+# Loopback listener log — 127.0.0.1:18998, 2026-11-24 ~22:55 UTC
+# repomix --remote https://127.0.0.1:18998/owner/repo triggered git ls-remote TLS ClientHello
+
+127.0.0.1 - - [24/Nov/2026 22:55:29] code 400, message Bad request version ('¾?\\x00:\\x13\\x02\\x13\\x03\\x13\\x01\\x13\\x04À,Ì©À\\xadÀ')
+127.0.0.1 - - [24/Nov/2026 22:55:29] "\x16\x03\x03\x01s\x01\x00\x01o\x03\x03Ðã¼\x05HÓää¿a\x16ãé_Ç÷A°k{\x80eÁ¾,\x18omøTde \x19ã\x8aPÞò\x94\x04\x05±Ó®\x17Ï\x04Ù ü#\x8b3ò\x0f\x1b4Î\x98Ø \x1d¾?\x00:\x13\x02\x13\x03\x13\x01\x13\x04À,Ì©À­À" 400 -
+127.0.0.1 - - [24/Nov/2026 22:55:29] code 400, message Bad request version ('¡ùÒ\\x83§6Ê\\x01\\x88#\\x96h\\x00:\\x13\\x02\\x13\\x03\\x13\\x01\\x13\\x04À,Ì©À\\xadÀ')
+127.0.0.1 - - [24/Nov/2026 22:55:29] "\x16\x03\x03\x01s\x01\x00\x01o\x03\x03N±\x80\x1dºeüz\x08Is8ÁÙÒ·\x17\x8dv²U´\x0b7Ã`O¿\x8dÏ\x80Û U \x11\x18zâ§\x19\x08ÍmA°ÚÄ\x85^¤Ô ¡ùÒ\x83§6Ê\x01\x88#\x96h\x00:\x13\x02\x13\x03\x13\x01\x13\x04À,Ì©À­À" 400 -

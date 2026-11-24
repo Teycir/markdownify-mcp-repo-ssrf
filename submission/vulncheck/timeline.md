@@ -1,0 +1,22 @@
+# Disclosure timeline — mcp-markdownify-server (all UTC)
+
+| Date | Event |
+|---|---|
+| 2026-11-24 | Finding verified live against upstream HEAD `024f97c` (v1.1.0, latest release); PoC run: repomix `git ls-remote` connected to 127.0.0.1 listener through the tool's exact argument path |
+| 2026-11-24 | Report package assembled in this repo (private) |
+| TBD | GitHub private vulnerability report submitted to zcaceres/markdownify-mcp (no SECURITY.md / public email found) |
+| TBD+72h | Vendor acknowledgement deadline |
+| TBD | If no ack: report repo made PUBLIC, VulnCheck form submitted, Vulners CNA email sent |
+| TBD | VulnCheck case `<uuid>` issued — record here |
+| TBD | CVE/GHSA assignment — _pending_ |
+
+## Vendor channels
+
+1. GitHub private vulnerability reporting: https://github.com/zcaceres/markdownify-mcp/security/advisories/new
+2. Fallback: zach.dev (maintainer site, no published security contact)
+
+## Notes
+
+- Upstream has open, unmerged PR #135 fixing scp-style repo URLs and allowlist issues — related but does NOT cover this finding (no destination validation on repo URLs).
+- Upstream issue #112 tracks the fetch-path SSRF (hostname/DNS bypass of `validateUrl`) — open; this finding is the *missing* guard on the sibling path, not a duplicate.
+- Public-disclosure clock starts when the report repo is flipped public at submission time.

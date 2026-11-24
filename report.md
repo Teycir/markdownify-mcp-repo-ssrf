@@ -1,0 +1,155 @@
+# MARKITDOWNIFY-2026-01 — SSRF in `git-repo-to-markdown` via unvalidated repo URL
+
+## Report metadata
+
+| Field | Value |
+|---|---|
+| Target | mcp-markdownify-server (zcaceres/markdownify-mcp) @ `024f97cea9a94cd842c445eea4503c442c79bd71` (v1.1.0) |
+| Engagement dir | `/home/teycir/ResearchAIRedTeam/markdownify-mcp` |
+| Generated (UTC) | 2026-11-24 |
+| Scope | `git-repo-to-markdown` tool URL handling; comparison with `validateUrl` used by fetch-based tools |
+| Status | VERIFIED — destination connection reproduced live on 2026-11-24 |
+| Disclosure | Vendor contact pending; VulnCheck pending; Vulners CNA pending |
+
+## 1. Executive Summary
+
+### 1.1 Background
+
+`mcp-markdownify-server` is an MCP (Model Context Protocol) server that converts files, URLs, and Git repositories to Markdown. It is commonly attached to MCP-capable agents (Claude Desktop, Cursor, etc.), where tool arguments may be influenced by untrusted content — documents, web pages, or prompt-injected instructions.
+
+The server exposes URL-fetching tools (`webpage-to-markdown`, `youtube-to-markdown`, `bing-search-to-markdown`) protected by `validateUrl()`, which rejects non-http(s) schemes and private/loopback/link-local IP literals via the `private-ip` package. It also exposes `git-repo-to-markdown`, which clones arbitrary Git repositories through repomix.
+
+### 1.2 Overall Posture
+
+The fetch path received SSRF hardening (CVE-2025-65512 class), but the repository-clone path added later (feature request #35) never received equivalent destination validation. `validateRepoUrl()` checks only that the URL parses as a valid remote value and uses an allowed scheme — it performs no check on *where* the connection goes. This is a systemic gap: the security control exists in the codebase but was not applied to the second network-egress path.
+
+### 1.3 Risk Profile
+
+| ID | Severity | CVSS 3.1 | CWE | Title |
+|----|----------|----------|-----|-------|
+| MARKITDOWNIFY-2026-01 | High | 8.2 — `CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:H/I:L/A:N` ([calculator](https://www.first.org/cvss/calculator/3.1#CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:H/I:L/A:N)) | CWE-918 | SSRF in `git-repo-to-markdown` — unvalidated repo URL reaches internal network |
+
+Alternate vector: if the MCP tool is invoked without user interaction in a given deployment (agent auto-invokes), `UI:N` applies and the base score rises to ~9.6.
+
+### 1.4 Recommendation Summary
+
+1. **P0** — Apply destination validation to repo URLs: reuse `validateUrl()` semantics (scheme allowlist + private-IP literal check + DNS resolution check) inside `validateRepoUrl()`, covering every redirect/remote repomix will contact.
+2. **P0** — Reject scp-style `git@host:path` and non-https remotes (complements open upstream PR #135).
+3. **P1** — Centralize egress policy: one `assertPublicDestination(url)` helper used by both `safeFetch` and `fromRepo`, so future tools cannot bypass it.
+4. **P1** — Document the residual DNS-rebinding gap in `validateUrl` itself (tracked upstream as issue #112); the same fix should cover both paths.
+
+## 2. Scope & Methodology
+
+Static review of all TypeScript sources (`src/*.ts`, ~1,340 LOC) plus the vendored repomix code paths exercised at runtime (`repomix/lib/core/git/*`, `repomix/lib/cli/actions/remoteAction.js`). Dynamic verification used a loopback HTTP listener and the exact repomix CLI arguments `Markdownify.fromRepo` constructs. No destructive actions; the only network traffic generated was to `127.0.0.1`.
+
+## 3. Findings
+
+### MARKITDOWNIFY-2026-01 — SSRF in `git-repo-to-markdown`
+
+**Severity:** High — CVSS 3.1 base score **8.2**
+`CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:H/I:L/A:N`
+([first.org calculator](https://www.first.org/cvss/calculator/3.1#CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:H/I:L/A:N))
+CWE-918 (Server-Side Request Forgery); secondary CWE-20 (Improper Input Validation).
+
+#### Affected product
+
+- `mcp-markdownify-server` ≤ 1.1.0 — `zcaceres/markdownify-mcp` @ `024f97cea9a94cd842c445eea4503c442c79bd71`
+- Precondition: MCP client can invoke the `git-repo-to-markdown` tool (default toolset; `readOnlyHint: true` may lead agents to call it on untrusted input)
+
+#### Summary
+
+`Markdownify.fromRepo()` accepts a caller-controlled `url`, validates it with `validateRepoUrl()`, and invokes `repomix --remote <url>`, which runs `git ls-remote` and `git clone --depth 1` against the URL. `validateRepoUrl()` delegates to repomix's `isValidRemoteValue()` (which only requires the value to parse as a Git remote) plus a scheme check for `://`-containing URLs. **No check is performed on the destination IP or hostname** — unlike `validateUrl()`, which applies `private-ip` to fetch-based tools.
+
+#### Root cause
+
+`src/utils.ts:71-87` (`validateRepoUrl`):
+
+```ts
+export function validateRepoUrl(repoUrl: string): void {
+  if (!repoUrl || !repoUrl.trim()) { throw ... }
+  if (!isValidRemoteValue(repoUrl)) { throw ... }
+  if (repoUrl.includes("://")) {
+    const parsed = new URL(repoUrl);
+    if (!["http:", "https:"].includes(parsed.protocol)) { throw ... }
+  }
+}
+```
+
+Contrast `src/utils.ts:59-69` (`validateUrl`), which additionally calls `is_ip_private(parsed.hostname)`.
+
+`src/Markdownify.ts:153-208` (`fromRepo`) passes `repoUrl` to repomix, which reaches `git` in `repoix/lib/core/git/gitCommand.js` (`execLsRemote`, `execGitShallowClone` → `git clone --depth 1 -- <url>`).
+
+#### Verified (live, 2026-11-24 UTC)
+
+1. `isValidRemoteValue()` returns `true` for all of:
+   - `https://127.0.0.1/owner/repo`
+   - `https://169.254.169.254/latest/meta-data/x/y`
+   - `https://localhost:3000/gitea/user/repo`
+   - `https://10.0.0.5/internal/repo.git`
+   - `http://192.168.1.1/owner/repo`
+   - `git@github.com:owner/repo.git`, `internal-host:owner/repo.git` (scp-style)
+2. Loopback listener on `127.0.0.1:18998` received a TLS ClientHello when running the exact repomix invocation used by the tool:
+   `repomix --remote https://127.0.0.1:18998/owner/repo --style markdown --stdout --quiet`
+   → `git ls-remote --heads --tags -- https://127.0.0.1:18998/owner/repo` (see `evidence/`)
+
+#### Impact
+
+- **Blind SSRF**: the server issues git smart-HTTP requests (`GET /<owner>/<repo>/info/refs?service=git-upload-pack`) to any internal HTTPS endpoint reachable from the MCP server's network position — internal admin panels, APIs, cloud metadata endpoints (request fires even though git parsing fails).
+- **Non-blind data return**: against internal Git hosting (Gitea, GitLab, GitHub Enterprise, `git-http-backend`), `git clone` succeeds and repomix returns the repository's file contents as Markdown in the tool result — internal source-code exfiltration through a tool annotated `readOnlyHint: true`.
+- **SSH variant**: `git@host:path` scp-style URLs pass `validateRepoUrl` (no `://` substring) and repomix's `validateGitUrl` accepts `git@` — reaching internal SSH :22. (Already reported upstream in open PR #135; noted here for completeness, not claimed as novel.)
+- Affected demographic: any deployment where the MCP server runs with network reach to internal services — the common case for self-hosted agents on corporate machines or cloud VMs.
+
+#### Steps to reproduce
+
+```bash
+# 1. Validation accepts loopback/private destinations (from repo root, deps installed)
+node --input-type=module -e "
+import { isValidRemoteValue } from 'repomix';
+console.log(isValidRemoteValue('https://127.0.0.1/owner/repo')); // true
+"
+# validateRepoUrl('https://127.0.0.1/owner/repo') does not throw.
+
+# 2. Connection proof — start any TLS-or-plain listener, then:
+./node_modules/.bin/repomix --remote https://127.0.0.1:18998/owner/repo \
+  --style markdown --stdout --quiet
+# listener logs inbound connection (evidence/server-18998.log)
+
+# 3. Full chain via MCP: invoke tool git-repo-to-markdown
+#    {"url": "https://<internal-host>/<owner>/<repo>"}
+```
+
+See `poc/poc.sh` for an assertion-gated one-shot reproduction.
+
+#### Evidence artifacts
+
+| Artifact | Description | SHA-256 |
+|---|---|---|
+| `evidence/EVIDENCE.md` | Finding write-up + verification transcript | see `evidence/SHA256SUMS` |
+| `evidence/isvalidremotevalue.txt` | `isValidRemoteValue` acceptance table | see `evidence/SHA256SUMS` |
+| `evidence/server-18998.log` | Loopback listener log showing inbound git TLS ClientHello | see `evidence/SHA256SUMS` |
+| `poc/poc.sh` | Runnable reproduction script | see `submission/vulncheck/SHA256SUMS` |
+
+#### Recommended fix
+
+Route `repoUrl` through the same destination policy as `safeFetch`: after scheme validation, resolve the hostname and reject private/loopback/link-local/reserved destinations (and re-validate on every repomix contact). Reject `git@` scp-style and non-https schemes outright. Ideally extract a shared `assertPublicDestination()` used by both egress paths.
+
+#### References
+
+- CWE-918: https://cwe.mitre.org/data/definitions/918.html
+- OWASP SSRF: https://owasp.org/www-community/attacks/Server_Side_Request_Forgery
+- Upstream context: issue #112 (fetch-path SSRF, open), PR #135 (scp-style + allowlist fixes, open/unmerged), issue #35 (feature that introduced `git-repo-to-markdown`)
+
+## 4. Hardening notes (not submitted)
+
+- **scp-style `git@host:path`** reaches `git clone` over SSH — reported upstream in PR #135 (open). Not claimed here.
+- **`http://` repo URLs** are rejected only by repomix's downstream `validateGitUrl`, not by markdownify's own validator — defense-in-depth gap.
+- **`validateUrl` itself does not resolve DNS** — hostname-based bypasses (`localhost`, `*.nip.io`, rebinding) remain open upstream as issue #112; the repo-URL path has the same weakness plus the missing literal-IP check entirely.
+- **`remoteBranch`** is passed to `git fetch origin <ref>`; no option-injection observed (argument position after remote name), but a `--` separator would be prudent hardening.
+
+## 5. Disclosure status
+
+| Channel | Status |
+|---|---|
+| Vendor (zcaceres) | Pending — GitHub private vulnerability report (no SECURITY.md/public email found) |
+| VulnCheck | Pending — package ready in `submission/vulncheck/` |
+| Vulners CNA | Pending — draft in `submission/vulners/` |

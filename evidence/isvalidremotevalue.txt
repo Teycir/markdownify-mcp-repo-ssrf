@@ -1,0 +1,7 @@
+true | https://127.0.0.1/owner/repo
+true | https://169.254.169.254/latest/meta-data/x/y
+true | https://localhost:3000/gitea/user/repo
+true | https://10.0.0.5/internal/repo.git
+true | http://192.168.1.1/owner/repo
+true | git@github.com:owner/repo.git
+true | internal-host:owner/repo.git

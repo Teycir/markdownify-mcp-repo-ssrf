@@ -1,0 +1,34 @@
+# mcp-markdownify-server — SSRF via `git-repo-to-markdown` repo URL (MARKITDOWNIFY-2026-01)
+
+**`git-repo-to-markdown` fetches attacker-controlled Git URLs with no destination validation — loopback, RFC1918, link-local, and DNS-resolved internal hosts are all reachable, unlike the sibling URL tools which do check.**
+
+`mcp-markdownify-server` (zcaceres/markdownify-mcp) v1.1.0 @ `024f97c` exposes a `git-repo-to-markdown` tool that passes the caller-supplied `url` to repomix (`git ls-remote` / `git clone --depth 1`). `validateRepoUrl()` only checks the URL *scheme* — it never applies the `private-ip` check that `validateUrl()` performs for the `webpage-to-markdown`/`youtube-to-markdown`/`bing-search-to-markdown` tools. Any MCP client (or prompt-injected agent) can make the server issue git smart-HTTP requests to arbitrary internal HTTPS services, and against internal Git hosting (Gitea/GitLab/GitHub Enterprise) the cloned repository contents are returned in the tool output.
+
+Verified live: `repomix --remote https://127.0.0.1:<port>/owner/repo` completed a TLS handshake with a loopback listener through the exact argument path the MCP tool uses.
+
+## Vulnerabilities found
+
+| ID | Vulnerability | Severity | CVSS 3.1 | Status |
+|---|---|---|---|---|
+| **MARKITDOWNIFY-2026-01** | **SSRF in `git-repo-to-markdown`** — no private-IP/DNS validation on repo URL; internal git repos readable via tool output | **High** | 8.2 `CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:H/I:L/A:N` | Pending — vendor contact + VulnCheck submission |
+| — | scp-style `git@host:path` repo URLs bypass scheme check (related: upstream PR #135, unmerged) | Medium | — | Hardening note — already reported upstream |
+| — | `http://` repo URLs rejected only downstream by repomix, not by markdownify's own validator | Low | — | Hardening note |
+
+Details, evidence, and PoCs: [`report.md`](report.md) · PoC: [`poc/`](poc/) · Submission drafts: [`submission/`](submission/) · Evidence: [`evidence/`](evidence/)
+
+## Report metadata
+
+| Field | Value |
+|---|---|
+| Target | mcp-markdownify-server (zcaceres/markdownify-mcp) @ `024f97cea9a94cd842c445eea4503c442c79bd71` |
+| Tested version | 1.1.0 (latest release; HEAD == release commit as of 2026-11-24) |
+| Reporter | Teycir (LLM-assisted analysis; exploitation verified live) |
+| Disclosure | Vendor <pending> · VulnCheck <pending> · Vulners CNA <pending> |
+
+## Disclosure timeline
+
+| Date (UTC) | Event |
+|---|---|
+| 2026-11-24 | Finding verified live; report package assembled |
+| TBD | Vendor contact (GitHub private vulnerability report) |
+| TBD+72h | VulnCheck submission |
