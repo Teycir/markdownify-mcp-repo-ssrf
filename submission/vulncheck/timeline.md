@@ -7,7 +7,8 @@
 | 2026-11-24 | Report package assembled in this repo (private) |
 | 2026-11-24 | Deeper audit pass: second finding MARKITDOWNIFY-2026-02 (unbounded fetch/DoS) added; hardening notes expanded (isUnconvertedHtml bypass, default-allow file reads, validateUrl bypass variants, SDK pin) |
 | 2026-11-24 | GitHub private vuln report prepared (advisory/vendor-report.md); API submission 404 — web form submission pending |
-| TBD | GitHub private vulnerability report submitted to zcaceres/markdownify-mcp (no SECURITY.md / public email found) — covers BOTH findings in one report |
+| 2026-11-24T22:46:26Z | **Vendor emailed**: hello@zach.dev via ProtonMail (subject "Security report — mcp-markdownify-server ≤1.1.0: SSRF in git-repo-to-markdown + unbounded fetch DoS"); Message-ID `<w0MpniZiaUTWClsMmBTdUp4CCFbiQrv4lAYtbHfrC-rzt_lr2pahFI2okT9puOXLiu8GMwvDp8F0g0ljrjZkTM3nHTWL-q4qk3lI10lwoHQ=@protonmail.com>`; .eml archived `disclosure/sent/20261124T224626Z-vendor-security-report.eml` |
+| 2026-11-27T22:46Z | **Vendor acknowledgement deadline (72h)** — if no reply: flip repo public + submit 2× VulnCheck + Vulners CNA |
 | TBD+72h | Vendor acknowledgement deadline |
 | TBD | If no ack: report repo made PUBLIC, VulnCheck form submitted, Vulners CNA email sent |
 | TBD | VulnCheck case `<uuid>` issued — record here |
