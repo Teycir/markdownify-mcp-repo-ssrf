@@ -6,6 +6,56 @@
 
 Verified live: `repomix --remote https://127.0.0.1:<port>/owner/repo` completed a TLS handshake with a loopback listener — and a full `git clone` of an internal-style repo succeeded, returning its file contents (`secrets.env`) in the Markdown output. Non-blind exfiltration confirmed.
 
+## The bug, simply
+
+The server has a tool `git-repo-to-markdown` that takes a URL and clones it.
+It checks that the URL *looks like* a git URL — but never checks *where it
+points*. The other URL tools in the same server DO check (they reject
+private/loopback addresses). The git tool was added later and nobody applied
+the same check.
+
+So an attacker can say "clone `https://192.168.1.1/secret-repo`" and the
+server will happily do it — from inside your network, where it can reach
+things the attacker can't.
+
+## Attack path
+
+```
+You (or your AI agent) asks the tool to convert a repo
+        │
+        ▼
+git-repo-to-markdown { url: "https://internal-host/owner/repo" }
+        │
+        ▼
+validateRepoUrl() — checks syntax only, NOT the destination
+        │
+        ▼
+repomix → git ls-remote / git clone --depth 1
+        │
+        ▼
+Internal Git server (Gitea / GitLab / GitHub Enterprise / git-http-backend)
+        │
+        ▼
+Repo contents returned as Markdown in the tool result
+```
+
+The most likely real-world trigger is **prompt injection**: an agent reading
+a malicious page or document gets instructed to call this tool with an
+internal URL. The tool is marked `readOnlyHint: true`, so agents treat it as
+safe to call.
+
+## Potential harm
+
+- **Internal source-code theft** — any Git repo reachable from the machine
+  running the MCP server can be cloned and read back: private repos,
+  infrastructure configs, secrets committed to git.
+- **Internal network scanning / SSRF** — git requests hit arbitrary internal
+  HTTPS services (admin panels, APIs, cloud metadata endpoints).
+- **Credential exposure** — anything in those repos (tokens, keys, configs)
+  ends up in the agent's context, where it can be exfiltrated further.
+- Anyone running this MCP server on a machine with access to internal
+  services is exposed — which is most self-hosted agent setups.
+
 ## Vulnerabilities found
 
 | ID | Vulnerability | Severity | CVSS 3.1 | Status |
