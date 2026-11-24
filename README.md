@@ -74,15 +74,16 @@ Details, evidence, and PoCs: [`report.md`](report.md) · PoC: [`poc/`](poc/) · 
 | Target | mcp-markdownify-server (zcaceres/markdownify-mcp) @ `024f97cea9a94cd842c445eea4503c442c79bd71` |
 | Tested version | 1.1.0 (latest release; HEAD == release commit as of 2026-11-24) |
 | Reporter | Teycir (LLM-assisted analysis; exploitation verified live) |
-| Disclosure | Vendor <pending> · VulnCheck <pending> · Vulners CNA <pending> |
+| Disclosure | Vendor emailed 2026-11-24 (awaiting reply) · VulnCheck pending · Vulners CNA pending |
 
 ## Disclosure timeline
 
 | Date (UTC) | Event |
 |---|---|
 | 2026-11-24 | Finding verified live; report package assembled |
-| TBD | Vendor contact (GitHub private vulnerability report) |
-| TBD+72h | VulnCheck submission |
+| 2026-11-24 22:46 | Vendor notified by email (hello@zach.dev) — SSRF + DoS report |
+| 2026-11-27 22:46 | Vendor acknowledgement deadline (72h) |
+| TBD | VulnCheck submission (after deadline or vendor reply) |
 
 ## License
 
