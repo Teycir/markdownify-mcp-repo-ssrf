@@ -15,8 +15,8 @@
 
 ## Vendor channels
 
-1. GitHub private vulnerability reporting: https://github.com/zcaceres/markdownify-mcp/security/advisories/new
-2. Fallback: zach.dev (maintainer site, no published security contact)
+1. **Email: hello@zach.dev** (published on zach.dev — preferred, avoids GHSA dependency)
+2. GitHub private vulnerability reporting: https://github.com/zcaceres/markdownify-mcp/security/advisories/new (fallback; API submission 404 for our token)
 
 ## Notes
 
