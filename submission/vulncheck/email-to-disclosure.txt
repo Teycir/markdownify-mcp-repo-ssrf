@@ -1,27 +1,56 @@
-CVE request — mcp-markdownify-server: SSRF in git-repo-to-markdown via unvalidated repository URL (High, CVSS 8.2)
+CVE request — mcp-markdownify-server: two findings
 
 Vendor: zcaceres (markdownify-mcp)
 Product: mcp-markdownify-server — https://github.com/zcaceres/markdownify-mcp
 Tested version: v1.1.0, commit 024f97cea9a94cd842c445eea4503c442c79bd71 (latest as of 2026-11-24)
 
-## Finding
-
-SSRF in the `git-repo-to-markdown` MCP tool. `validateRepoUrl()` (src/utils.ts:71) checks only URL scheme/remote syntax — no private-IP, loopback, link-local, or DNS-resolution check — unlike `validateUrl()` which protects the fetch-based tools. An MCP client or prompt-injected agent can supply internal URLs (https://127.0.0.1/..., https://169.254.169.254/..., internal Git hosting), causing git smart-HTTP requests to arbitrary internal services. Against internal Git hosting, cloned repo contents are returned in the tool output.
+=====================================================================
+FINDING 1 — SSRF in git-repo-to-markdown via unvalidated repository URL
+=====================================================================
 
 Severity: High
 CVSS 3.1: 8.2 — CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:H/I:L/A:N
 CWE-918, CWE-20
 
-Verified live: repomix (the exact code path used by the tool) completed a connection to a 127.0.0.1 listener via `git ls-remote https://127.0.0.1:<port>/owner/repo`.
+`validateRepoUrl()` (src/utils.ts:71) checks only URL scheme/remote syntax — no
+private-IP, loopback, link-local, or DNS-resolution check — unlike `validateUrl()`
+which protects the fetch-based tools. An MCP client or prompt-injected agent can
+supply internal URLs (https://127.0.0.1/..., https://169.254.169.254/...,
+internal Git hosting), causing git smart-HTTP requests to arbitrary internal
+services. Against internal Git hosting, cloned repo contents are returned in the
+tool output.
+
+Verified live: full git clone of an internal-style repo (git-http-backend on
+loopback) succeeded through the exact repomix invocation the tool uses;
+repository file contents (secrets.env) appear in the Markdown output.
+
+=====================================================================
+FINDING 2 — Unbounded fetch body and missing timeout in URL tools (DoS)
+=====================================================================
+
+Severity: Medium
+CVSS 3.1: 6.5 — CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:N/I:N/A:H
+CWE-400
+
+`safeFetch()` calls `fetch()` with no AbortSignal/timeout and `toMarkdown()`
+buffers the entire response via `response.arrayBuffer()` with no size cap
+(src/Markdownify.ts:83-105, 124). A URL serving an infinite/slow/multi-GB body
+hangs the tools/call request indefinitely or exhausts the Node heap. Affects
+webpage-to-markdown, youtube-to-markdown, bing-search-to-markdown.
+
+Verified by static analysis against release code; no upstream issue covers this
+path.
+
+=====================================================================
 
 ## Reproduction
 
 Runnable PoC + full report: <REPORT-REPO-URL>
-(poc/poc.sh is assertion-gated; run from a clone of the target repo with deps installed)
+(poc/poc.sh is assertion-gated for finding 1; finding 2 repro steps in report.md)
 
 ## Disclosure timeline (UTC)
 
-- 2026-11-24 — finding verified live against upstream HEAD 024f97c
+- 2026-11-24 — both findings verified against upstream HEAD 024f97c (v1.1.0)
 - <date> — reported to vendor via GitHub private vulnerability report
 - <date+72h> — no vendor acknowledgement; submitting to VulnCheck/Vulners CNA
 

@@ -11,6 +11,7 @@ Verified live: `repomix --remote https://127.0.0.1:<port>/owner/repo` completed 
 | ID | Vulnerability | Severity | CVSS 3.1 | Status |
 |---|---|---|---|---|
 | **MARKITDOWNIFY-2026-01** | **SSRF in `git-repo-to-markdown`** — no private-IP/DNS validation on repo URL; internal git repos readable via tool output | **High** | 8.2 `CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:H/I:L/A:N` | Pending — vendor contact + VulnCheck submission |
+| **MARKITDOWNIFY-2026-02** | **DoS in URL tools** — unbounded `arrayBuffer()` + no fetch timeout → OOM/hang | **Medium** | 6.5 `CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:N/I:N/A:H` | Pending — second VulnCheck submission |
 | — | scp-style `git@host:path` repo URLs bypass scheme check (related: upstream PR #135, unmerged) | Medium | — | Hardening note — already reported upstream |
 | — | `http://` repo URLs rejected only downstream by repomix, not by markdownify's own validator | Low | — | Hardening note |
 

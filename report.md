@@ -28,8 +28,9 @@ The fetch path received SSRF hardening (CVE-2025-65512 class), but the repositor
 | ID | Severity | CVSS 3.1 | CWE | Title |
 |----|----------|----------|-----|-------|
 | MARKITDOWNIFY-2026-01 | High | 8.2 — `CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:H/I:L/A:N` ([calculator](https://www.first.org/cvss/calculator/3.1#CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:H/I:L/A:N)) | CWE-918 | SSRF in `git-repo-to-markdown` — unvalidated repo URL reaches internal network |
+| MARKITDOWNIFY-2026-02 | Medium | 6.5 — `CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:N/I:N/A:H` ([calculator](https://www.first.org/cvss/calculator/3.1#CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:N/I:N/A:H)) | CWE-400 | Unbounded fetch body + no timeout in URL tools — memory exhaustion / indefinite hang |
 
-Alternate vector: if the MCP tool is invoked without user interaction in a given deployment (agent auto-invokes), `UI:N` applies and the base score rises to ~9.6.
+Alternate vector for -01: if the MCP tool is invoked without user interaction in a given deployment (agent auto-invokes), `UI:N` applies and the base score rises to ~9.6. For -02, `UI:N` yields ~7.5.
 
 ### 1.4 Recommendation Summary
 
@@ -142,12 +143,58 @@ Route `repoUrl` through the same destination policy as `safeFetch`: after scheme
 - OWASP SSRF: https://owasp.org/www-community/attacks/Server_Side_Request_Forgery
 - Upstream context: issue #112 (fetch-path SSRF, open), PR #135 (scp-style + allowlist fixes, open/unmerged), issue #35 (feature that introduced `git-repo-to-markdown`)
 
+---
+
+### MARKITDOWNIFY-2026-02 — Unbounded fetch body and missing timeout in URL tools (DoS)
+
+**Severity:** Medium — CVSS 3.1 base score **6.5**
+`CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:N/I:N/A:H`
+([first.org calculator](https://www.first.org/cvss/calculator/3.1#CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:N/I:N/A:H))
+CWE-400 (Uncontrolled Resource Consumption).
+
+#### Affected product
+
+- `mcp-markdownify-server` ≤ 1.1.0 — `zcaceres/markdownify-mcp` @ `024f97cea9a94cd842c445eea4503c442c79bd71`
+- Tools affected: `webpage-to-markdown`, `youtube-to-markdown`, `bing-search-to-markdown` (all route through `Markdownify.toMarkdown({url})` → `safeFetch`)
+
+#### Summary
+
+`safeFetch()` (`src/Markdownify.ts:83-105`) calls `fetch(currentUrl, { redirect: "manual" })` with **no `AbortSignal`/timeout**, and `toMarkdown()` then calls `response.arrayBuffer()` (`src/Markdownify.ts:124`) buffering the **entire response body into memory with no size cap**. The only `maxBuffer` limits in the file apply to the *markitdown/repomix child-process stdout* — not to the HTTP fetch itself.
+
+#### Verified (static, 2026-11-24)
+
+- No `signal`, `timeout`, or size check exists anywhere on the fetch path (`grep` confirms: only `maxBuffer` on `execFileAsync` calls).
+- A URL serving an infinite/slow stream hangs the `tools/call` request indefinitely; a multi-GB body exhausts the Node process heap → crash.
+- Each of up to 10 redirect hops repeats the pattern.
+
+#### Impact
+
+- Remote, unauthenticated-in-practice DoS of the MCP server process (OOM kill or permanent hang of the tool call), triggerable by any URL the agent is induced to convert — including prompt-injection scenarios, which is the primary MCP threat model.
+- No upstream issue covers this: #34 (closed) was `maxBuffer` on markitdown *stdout*, a different path.
+
+#### Steps to reproduce
+
+1. Host `http://<attacker>/big` streaming an endless body (or a multi-GB file).
+2. Invoke `webpage-to-markdown` with that URL → process memory grows unboundedly / call never returns.
+3. Compare: a slow-drip endpoint hangs the request with no timeout.
+
+#### Recommended fix
+
+Add `AbortSignal.timeout(...)` to the `fetch` call and enforce a maximum body size — e.g. check `Content-Length` and/or stream with a byte counter, aborting past a cap (suggest ≤50 MB to match the markitdown buffer).
+
+#### References
+
+- CWE-400: https://cwe.mitre.org/data/definitions/400.html
+
 ## 4. Hardening notes (not submitted)
 
 - **scp-style `git@host:path`** reaches `git clone` over SSH — reported upstream in PR #135 (open). Not claimed here.
 - **`http://` repo URLs** are rejected only by repomix's downstream `validateGitUrl`, not by markdownify's own validator — defense-in-depth gap.
-- **`validateUrl` itself does not resolve DNS** — hostname-based bypasses (`localhost`, `*.nip.io`, rebinding) remain open upstream as issue #112; the repo-URL path has the same weakness plus the missing literal-IP check entirely.
-- **`remoteBranch`** is passed to `git fetch origin <ref>`; no option-injection observed (argument position after remote name), but a `--` separator would be prudent hardening.
+- **`validateUrl` itself does not resolve DNS** — hostname-based bypasses (`localhost`, `*.nip.io`, rebinding) remain open upstream as issue #112. Additional bypass vectors confirmed on 2026-11-24, all stemming from `private-ip` returning falsy for non-IP-literal hostnames: trailing-dot `http://127.0.0.1./`, bracketed IPv6 `http://[::1]/` and `http://[::ffff:7f00:1]/`, `http://localhost/`, and any DNS name resolving to a private address.
+- **`MD_ALLOWED_PATHS` unset ⇒ zero file-access restriction.** `assertPathAllowed()` returns early when no allowlist is configured, so `pdf/image/audio/docx/xlsx/pptx-to-markdown` and `get-markdown-file` will read *any* path the server process can access (e.g. `/etc/passwd` converts to text). The sandbox is opt-in, not opt-out — risky default for an agent-facing tool.
+- **`isUnconvertedHtml()` bypassable** (`src/utils.ts:89-92`): case-sensitive `startsWith("<!DOCTYPE")`/`startsWith("<html")` and anchored at position 0 after `trimStart`. `<HTML>`, `<?xml …>`, or a leading `<!-- -->` comment all bypass it, returning raw unconverted HTML to the agent instead of the intended conversion-failure error.
+- **`bun.lock` pins `@modelcontextprotocol/sdk@1.27.1`** — SDK advisories published through Oct 2026 (GHSA-6qxp-vccf-f47h, GHSA-rvq5-wwqv-78pq, GHSA-jm63-cq47-j5jp, etc.) affect HTTP transports/OAuth/tasks; this server uses `StdioServerTransport` only, so not exploitable here — but the pin should be bumped.
+- **Temp-file leak on markitdown failure** — upstream issue #136 (open). **Predictable temp names** — CVE-2026-14702 (known). **`inferExtensionFromUrl` ignores query/fragment** — upstream issue #137 (open).
 
 ## 5. Disclosure status
 

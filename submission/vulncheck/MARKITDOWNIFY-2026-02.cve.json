@@ -1,0 +1,59 @@
+{
+  "cveId": "CVE-YYYY-NNNNN",
+  "state": "PUBLISHED",
+  "title": "mcp-markdownify-server: unbounded fetch body and missing timeout in URL tools (DoS)",
+  "description": "mcp-markdownify-server (zcaceres/markdownify-mcp) through 1.1.0 fetches caller-supplied URLs in safeFetch() with no AbortSignal/timeout and buffers the entire response body via response.arrayBuffer() with no size cap. A URL serving an infinite, slow, or multi-GB body hangs the MCP tools/call request indefinitely or exhausts the Node.js process heap, resulting in denial of service. Affects webpage-to-markdown, youtube-to-markdown, and bing-search-to-markdown tools.",
+  "affected": [
+    {
+      "vendor": "zcaceres",
+      "product": "markdownify-mcp (mcp-markdownify-server)",
+      "versions": ["<= 1.1.0"],
+      "cpes": []
+    }
+  ],
+  "problemTypes": [
+    {
+      "descriptions": [
+        {
+          "lang": "en",
+          "description": "CWE-400: Uncontrolled Resource Consumption",
+          "type": "CWE"
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "url": "https://github.com/zcaceres/markdownify-mcp",
+      "tags": ["product"]
+    },
+    {
+      "url": "<REPORT-REPO-URL>",
+      "tags": ["exploit", "third-party-advisory"]
+    }
+  ],
+  "metrics": [
+    {
+      "format": "CVSS",
+      "scenarios": [
+        {
+          "lang": "en",
+          "value": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:N/I:N/A:H",
+          "type": "Primary"
+        }
+      ]
+    }
+  ],
+  "credits": [
+    {
+      "lang": "en",
+      "value": "Teycir",
+      "type": "finder"
+    }
+  ],
+  "providerMetadata": {
+    "orgId": "<vulncheck-org-id>",
+    "shortName": "VulnCheck",
+    "dateUpdated": "2026-11-24T00:00:00Z"
+  }
+}

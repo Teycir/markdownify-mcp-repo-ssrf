@@ -14,7 +14,7 @@ Form answers used for the VulnCheck web form. One details file per finding (sing
 | Product name | mcp-markdownify-server (MCP server, `git-repo-to-markdown` tool) — https://github.com/zcaceres/markdownify-mcp |
 | Product URL | https://github.com/zcaceres/markdownify-mcp |
 | Tested Version(s) | v1.1.0, commit 024f97cea9a94cd842c445eea4503c442c79bd71 (latest release and HEAD as of 2026-11-24) |
-| Vulnerability Details | paste `details-MARKITDOWNIFY-2026-01.md` verbatim; replace `<REPORT-REPO-URL>` with public repo URL |
+| Vulnerability Details | submission 1 of 2: paste `details-MARKITDOWNIFY-2026-01.md`; submission 2 of 2: paste `details-MARKITDOWNIFY-2026-02.md`. Replace `<REPORT-REPO-URL>` with public repo URL |
 | Coordinate disclosure? | Yes — VulnCheck handles vendor outreach (vendor has no SECURITY.md; GitHub private reporting only) |
 | Already reported to supplier? | Yes — GitHub private vulnerability report, <date TBD>; no acknowledgement after 72h window |
 | MITRE w/o response? | No |
@@ -29,3 +29,4 @@ Form answers used for the VulnCheck web form. One details file per finding (sing
 | Finding | Case ID | Submitted |
 |---|---|---|
 | MARKITDOWNIFY-2026-01 | `<uuid — record on submit>` | <date> |
+| MARKITDOWNIFY-2026-02 | `<uuid — record on submit>` | <date> |

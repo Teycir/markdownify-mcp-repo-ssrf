@@ -5,7 +5,8 @@
 | 2026-11-24 | Finding verified live against upstream HEAD `024f97c` (v1.1.0, latest release); PoC run: repomix `git ls-remote` connected to 127.0.0.1 listener through the tool's exact argument path |
 | 2026-11-24 | Non-blind PoC: bare repo served via git-http-backend on 127.0.0.1:18443 cloned through repomix; `secrets.env` contents returned in output (`evidence/repomix-exfil-output.md`). Negative checks: symlink-following and branch-arg injection — both clean |
 | 2026-11-24 | Report package assembled in this repo (private) |
-| TBD | GitHub private vulnerability report submitted to zcaceres/markdownify-mcp (no SECURITY.md / public email found) |
+| 2026-11-24 | Deeper audit pass: second finding MARKITDOWNIFY-2026-02 (unbounded fetch/DoS) added; hardening notes expanded (isUnconvertedHtml bypass, default-allow file reads, validateUrl bypass variants, SDK pin) |
+| TBD | GitHub private vulnerability report submitted to zcaceres/markdownify-mcp (no SECURITY.md / public email found) — covers BOTH findings in one report |
 | TBD+72h | Vendor acknowledgement deadline |
 | TBD | If no ack: report repo made PUBLIC, VulnCheck form submitted, Vulners CNA email sent |
 | TBD | VulnCheck case `<uuid>` issued — record here |
