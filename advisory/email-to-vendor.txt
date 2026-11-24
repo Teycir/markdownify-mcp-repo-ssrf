@@ -1,0 +1,76 @@
+# Email to vendor — markdownify-mcp security report
+# To: hello@zach.dev (Zach Caceres, maintainer)
+# From: ProtonMail (Teycir) — body only, no attachments
+# After sending: save the .eml to disclosure/sent/ and log Message-ID in contact-log.md
+
+Subject: Security report — mcp-markdownify-server ≤1.1.0: SSRF in git-repo-to-markdown + unbounded fetch DoS
+
+---
+
+Hi Zach,
+
+I found two security issues in mcp-markdownify-server while auditing the MCP
+ecosystem. Both verified live against v1.1.0 (commit
+024f97cea9a94cd842c445eea4503c442c79bd71). Happy to share full evidence,
+PoCs, and a private report repository — just reply.
+
+## Finding 1 — SSRF in `git-repo-to-markdown` (High, CVSS 7.4, CWE-918)
+
+`validateRepoUrl()` (src/utils.ts:71-87) checks the repo URL's scheme and
+remote syntax only — it performs no destination validation (no private-IP,
+loopback, link-local, or DNS-resolution check). The fetch-based tools are
+protected by `validateUrl()` (src/utils.ts:59-69) via `private-ip`; the
+repo-clone path (added via issue #35) never got the same egress control.
+
+Impact: any MCP client or prompt-injected agent can supply internal URLs
+(https://127.0.0.1/..., https://169.254.169.254/..., internal Git hosting).
+repomix runs `git ls-remote` / `git clone --depth 1` against them:
+
+- Blind SSRF to arbitrary internal HTTPS services
+- Non-blind exfiltration against internal Git hosting (Gitea, GitLab,
+  GitHub Enterprise, git-http-backend): cloned repo contents are returned
+  in the tool output
+
+Verified end-to-end on 2026-11-24: a bare repo served via git-http-backend on
+loopback was cloned through the exact repomix invocation the tool uses, and
+the repo's secrets.env contents appeared in the Markdown output. Also
+verified by spawning the real server and calling `git-repo-to-markdown` over
+stdio JSON-RPC — the tool returned the internal repo's secret (isError:
+false).
+
+Suggested fix: apply the same destination policy as `safeFetch`/`validateUrl`
+to repo URLs (scheme allowlist + private/loopback/link-local literal check +
+DNS resolution), reject `git@` scp-style and non-https schemes; ideally a
+shared `assertPublicDestination()` helper for all egress paths.
+
+## Finding 2 — Unbounded fetch body + missing timeout in URL tools
+## (Medium, CVSS 6.5, CWE-400)
+
+`safeFetch()` (src/Markdownify.ts:83-105) calls `fetch()` with no
+AbortSignal/timeout, and `toMarkdown()` buffers the entire response via
+`response.arrayBuffer()` (line 124) with no size cap. Verified dynamically:
+a slow-drip endpoint kept `tools/call` pending >60s (no timeout), and a
+200 MiB body was fully buffered before conversion. Affects
+webpage-to-markdown, youtube-to-markdown, bing-search-to-markdown.
+
+Suggested fix: `AbortSignal.timeout()` on fetch + a maximum body size
+(Content-Length check or streaming byte counter, ~50 MB to match the
+markitdown buffer).
+
+## Reproduction
+
+Assertion-gated PoCs available on request: `poc/poc.sh` (validator checks +
+repomix connection proof) and `poc/mcp-call.ts` (end-to-end MCP stdio call
+that asserts the internal secret is returned). I can share a private
+report repository with the full evidence package.
+
+## Disclosure
+
+I'd like to coordinate disclosure. If I don't hear back within 72 hours
+(2026-11-27), I'll proceed with CVE assignment via VulnCheck/Vulners CNA and
+publish the report repository. Happy to adjust timelines or embargo if you
+prefer.
+
+Thanks for building a useful tool — these are fixable issues.
+
+Teycir
