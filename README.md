@@ -18,7 +18,7 @@ Verified live: `repomix --remote https://127.0.0.1:<port>/owner/repo` completed 
 
 ## Disclosure timeline
 
-All times UTC, each row naming the artifact that records it.
+All times UTC, each row naming the artifact that records it. The report repository was private throughout and made public only once the VulnCheck submission had been filed.
 
 | Date (UTC) | Event | Source |
 |---|---|---|
@@ -29,6 +29,7 @@ All times UTC, each row naming the artifact that records it.
 | 2026-11-27 22:46 | 72-hour acknowledgement deadline passed. No reply, acknowledgement, fix or advisory is recorded in this pack | `submission/vulncheck/timeline.md` |
 | 2026-11-28 | Report reviewed; this index, the sourced timeline and the email link added | this README |
 | 2026-11-28 | Submitted to VulnCheck; case ID `acd9d6e3-802e-4701-934c-7c54324900e8`. No CVE ID assigned | `submission/vulncheck/timeline.md` |
+| 2026-11-28 | Report repository made public — **only after the VulnCheck form was submitted**. It was private for the whole audit and the vendor correspondence, so nothing in this pack was published before the submission | GitHub repository visibility |
 
 Vendor channels, in order: `hello@zach.dev` (published address, used) and GitHub private vulnerability reporting as a fallback. The vendor email is archived byte-for-byte, so its message ID and content can be checked rather than taken on trust.
 
