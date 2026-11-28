@@ -6,6 +6,32 @@
 
 Verified live: `repomix --remote https://127.0.0.1:<port>/owner/repo` completed a TLS handshake with a loopback listener — and a full `git clone` of an internal-style repo succeeded, returning its file contents (`secrets.env`) in the Markdown output. Non-blind exfiltration confirmed.
 
+## Contents
+
+- [Disclosure timeline](#disclosure-timeline)
+- [The bug, simply](#the-bug-simply)
+- [Attack path](#attack-path)
+- [Potential harm](#potential-harm)
+- [Vulnerabilities found](#vulnerabilities-found)
+- [Report metadata](#report-metadata)
+- [License](#license)
+
+## Disclosure timeline
+
+All times UTC, each row naming the artifact that records it.
+
+| Date (UTC) | Event | Source |
+|---|---|---|
+| 2026-11-24 | Finding verified live against v1.1.0, HEAD `024f97c` — repomix `git ls-remote` reached a loopback listener through the tool's own argument path | `submission/vulncheck/timeline.md`, `evidence/poc-run-20261124.txt` |
+| 2026-11-24 | Non-blind exfiltration: a bare repo served by `git-http-backend` on `127.0.0.1:18443` was cloned and `secrets.env` came back in the tool output. Negative checks (symlink following, branch-argument injection) clean | `evidence/repomix-exfil-output.md` |
+| 2026-11-24 | Second finding added (MARKITDOWNIFY-2026-02, unbounded fetch/DoS) and the package assembled | `submission/vulncheck/timeline.md` |
+| 2026-11-24 22:46:26 | Vendor notified by email to `hello@zach.dev` from `teycir@protonmail.com`, covering both findings | [`disclosure/sent/20261124T224626Z-vendor-security-report.eml`](disclosure/sent/20261124T224626Z-vendor-security-report.eml) |
+| 2026-11-27 22:46 | 72-hour acknowledgement deadline passed. No reply, acknowledgement, fix or advisory is recorded in this pack | `submission/vulncheck/timeline.md` |
+| 2026-11-28 | Report reviewed; this index, the sourced timeline and the email link added | this README |
+| pending | VulnCheck submission of both findings — case IDs not yet assigned | `submission/vulncheck/form-answers.md` |
+
+Vendor channels, in order: `hello@zach.dev` (published address, used) and GitHub private vulnerability reporting as a fallback. The vendor email is archived byte-for-byte, so its message ID and content can be checked rather than taken on trust.
+
 ## The bug, simply
 
 The server has a tool `git-repo-to-markdown` that takes a URL and clones it.
@@ -75,15 +101,6 @@ Details, evidence, and PoCs: [`report.md`](report.md) · PoC: [`poc/`](poc/) · 
 | Tested version | 1.1.0 (latest release; HEAD == release commit as of 2026-11-24) |
 | Reporter | Teycir (LLM-assisted analysis; exploitation verified live) |
 | Disclosure | Vendor emailed 2026-11-24 (awaiting reply) · VulnCheck pending · Vulners CNA pending |
-
-## Disclosure timeline
-
-| Date (UTC) | Event |
-|---|---|
-| 2026-11-24 | Finding verified live; report package assembled |
-| 2026-11-24 22:46 | Vendor notified by email (hello@zach.dev) — SSRF + DoS report |
-| 2026-11-27 22:46 | Vendor acknowledgement deadline (72h) |
-| TBD | VulnCheck submission (after deadline or vendor reply) |
 
 ## License
 
