@@ -16,7 +16,7 @@ Form answers used for the VulnCheck web form. One details file per finding (sing
 | Tested Version(s) | v1.1.0, commit 024f97cea9a94cd842c445eea4503c442c79bd71 (latest release and HEAD as of 2026-11-24) |
 | Vulnerability Details | submission 1 of 2: paste `details-MARKITDOWNIFY-2026-01.md`; submission 2 of 2: paste `details-MARKITDOWNIFY-2026-02.md`. Replace `<REPORT-REPO-URL>` with public repo URL |
 | Coordinate disclosure? | Yes — VulnCheck handles vendor outreach (vendor has no SECURITY.md; GitHub private reporting only) |
-| Already reported to supplier? | Yes — GitHub private vulnerability report, <date TBD>; no acknowledgement after 72h window |
+| Already reported to supplier? | Yes — email to hello@zach.dev on 2026-11-24T22:46Z (archived in disclosure/sent/); no acknowledgement after the 72h window. A GitHub private report was drafted but never delivered (API 404) |
 | MITRE w/o response? | No |
 | Already publicly disclosed? | No — report repo made public at submission time as reproduction package |
 | Generated with AI? | Yes — LLM assistant used for analysis/drafting; reporter executed and verified the PoC live |
@@ -28,5 +28,5 @@ Form answers used for the VulnCheck web form. One details file per finding (sing
 
 | Finding | Case ID | Submitted |
 |---|---|---|
-| MARKITDOWNIFY-2026-01 | `<uuid — record on submit>` | <date> |
-| MARKITDOWNIFY-2026-02 | `<uuid — record on submit>` | <date> |
+| MARKITDOWNIFY-2026-01 | `acd9d6e3-802e-4701-934c-7c54324900e8` | 2026-11-28 |
+| MARKITDOWNIFY-2026-02 | see case above — one ID issued for the filing; record separately if VulnCheck opens a second | 2026-11-28 |

@@ -28,7 +28,7 @@ All times UTC, each row naming the artifact that records it.
 | 2026-11-24 22:46:26 | Vendor notified by email to `hello@zach.dev` from `teycir@protonmail.com`, covering both findings | [`disclosure/sent/20261124T224626Z-vendor-security-report.eml`](disclosure/sent/20261124T224626Z-vendor-security-report.eml) |
 | 2026-11-27 22:46 | 72-hour acknowledgement deadline passed. No reply, acknowledgement, fix or advisory is recorded in this pack | `submission/vulncheck/timeline.md` |
 | 2026-11-28 | Report reviewed; this index, the sourced timeline and the email link added | this README |
-| pending | VulnCheck submission of both findings — case IDs not yet assigned | `submission/vulncheck/form-answers.md` |
+| 2026-11-28 | Submitted to VulnCheck; case ID `acd9d6e3-802e-4701-934c-7c54324900e8`. No CVE ID assigned | `submission/vulncheck/timeline.md` |
 
 Vendor channels, in order: `hello@zach.dev` (published address, used) and GitHub private vulnerability reporting as a fallback. The vendor email is archived byte-for-byte, so its message ID and content can be checked rather than taken on trust.
 
@@ -86,8 +86,8 @@ safe to call.
 
 | ID | Vulnerability | Severity | CVSS 3.1 | Status |
 |---|---|---|---|---|
-| **MARKITDOWNIFY-2026-01** | **SSRF in `git-repo-to-markdown`** — no private-IP/DNS validation on repo URL; internal git repos readable via tool output | **High** | 7.4 `CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:H/I:N/A:N` | Pending — vendor contact + VulnCheck submission |
-| **MARKITDOWNIFY-2026-02** | **DoS in URL tools** — unbounded `arrayBuffer()` + no fetch timeout → OOM/hang | **Medium** | 6.5 `CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:N/I:N/A:H` | Pending — second VulnCheck submission |
+| **MARKITDOWNIFY-2026-01** | **SSRF in `git-repo-to-markdown`** — no private-IP/DNS validation on repo URL; internal git repos readable via tool output | **High** | 7.4 `CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:H/I:N/A:N` | Submitted to VulnCheck 2026-11-28 |
+| **MARKITDOWNIFY-2026-02** | **DoS in URL tools** — unbounded `arrayBuffer()` + no fetch timeout → OOM/hang | **Medium** | 6.5 `CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:N/I:N/A:H` | Submitted to VulnCheck 2026-11-28 |
 | — | scp-style `git@host:path` repo URLs bypass scheme check (related: upstream PR #135, unmerged) | Medium | — | Hardening note — already reported upstream |
 | — | `http://` repo URLs rejected only downstream by repomix, not by markdownify's own validator | Low | — | Hardening note |
 
@@ -100,7 +100,7 @@ Details, evidence, and PoCs: [`report.md`](report.md) · PoC: [`poc/`](poc/) · 
 | Target | mcp-markdownify-server (zcaceres/markdownify-mcp) @ `024f97cea9a94cd842c445eea4503c442c79bd71` |
 | Tested version | 1.1.0 (latest release; HEAD == release commit as of 2026-11-24) |
 | Reporter | Teycir (LLM-assisted analysis; exploitation verified live) |
-| Disclosure | Vendor emailed 2026-11-24 (awaiting reply) · VulnCheck pending · Vulners CNA pending |
+| Disclosure | Vendor emailed 2026-11-24 (no reply) · VulnCheck case `acd9d6e3-802e-4701-934c-7c54324900e8` (2026-11-28) · Vulners CNA pending |
 
 ## License
 
