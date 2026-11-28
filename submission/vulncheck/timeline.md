@@ -10,8 +10,8 @@
 | 2026-11-24T22:46:26Z | **Vendor emailed**: hello@zach.dev via ProtonMail (subject "Security report — mcp-markdownify-server ≤1.1.0: SSRF in git-repo-to-markdown + unbounded fetch DoS"); Message-ID `<w0MpniZiaUTWClsMmBTdUp4CCFbiQrv4lAYtbHfrC-rzt_lr2pahFI2okT9puOXLiu8GMwvDp8F0g0ljrjZkTM3nHTWL-q4qk3lI10lwoHQ=@protonmail.com>`; .eml archived `disclosure/sent/20261124T224626Z-vendor-security-report.eml` |
 | 2026-11-27T22:46Z | **Vendor acknowledgement deadline (72h)** — if no reply: flip repo public + submit 2× VulnCheck + Vulners CNA |
 | 2026-11-27T22:46Z | Deadline passed with no reply recorded — vendor has not acknowledged either finding |
-| 2026-11-28 | VulnCheck submission filed (form) — case ID issued, see below. Report repo publication and the Vulners CNA email remain outstanding |
-| 2026-11-28 | VulnCheck case `acd9d6e3-802e-4701-934c-7c54324900e8` issued |
+| 2026-11-28T12:05Z | VulnCheck submission filed (form). Report repo publication and the Vulners CNA email remain outstanding |
+| 2026-11-28 | VulnCheck case `acd9d6e3-802e-4701-934c-7c54324900e8` issued; receipt acknowledged — **logged for review**, investigation pending (`acknowledgement-20261128.md`) |
 | TBD | CVE/GHSA assignment — _pending_ |
 
 ## Vendor channels

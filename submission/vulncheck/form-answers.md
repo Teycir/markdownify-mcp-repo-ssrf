@@ -28,5 +28,5 @@ Form answers used for the VulnCheck web form. One details file per finding (sing
 
 | Finding | Case ID | Submitted |
 |---|---|---|
-| MARKITDOWNIFY-2026-01 | `acd9d6e3-802e-4701-934c-7c54324900e8` | 2026-11-28 |
+| MARKITDOWNIFY-2026-01 | `acd9d6e3-802e-4701-934c-7c54324900e8` | 2026-11-28 12:05 — receipt acknowledged, logged for review |
 | MARKITDOWNIFY-2026-02 | see case above — one ID issued for the filing; record separately if VulnCheck opens a second | 2026-11-28 |

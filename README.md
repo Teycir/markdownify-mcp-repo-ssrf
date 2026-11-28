@@ -28,7 +28,8 @@ All times UTC, each row naming the artifact that records it. The report reposito
 | 2026-11-24 22:46:26 | Vendor notified by email to `hello@zach.dev` from `teycir@protonmail.com`, covering both findings | [`disclosure/sent/20261124T224626Z-vendor-security-report.eml`](disclosure/sent/20261124T224626Z-vendor-security-report.eml) |
 | 2026-11-27 22:46 | 72-hour acknowledgement deadline passed. No reply, acknowledgement, fix or advisory is recorded in this pack | `submission/vulncheck/timeline.md` |
 | 2026-11-28 | Report reviewed; this index, the sourced timeline and the email link added | this README |
-| 2026-11-28 | Submitted to VulnCheck; case ID `acd9d6e3-802e-4701-934c-7c54324900e8`. No CVE ID assigned | `submission/vulncheck/timeline.md` |
+| 2026-11-28 12:05 | Submitted to VulnCheck; case ID `acd9d6e3-802e-4701-934c-7c54324900e8` | [`submission/vulncheck/acknowledgement-20261128.md`](submission/vulncheck/acknowledgement-20261128.md) |
+| 2026-11-28 | VulnCheck acknowledged receipt — "logged for review", investigation pending. No CVE ID assigned | [`submission/vulncheck/acknowledgement-20261128.md`](submission/vulncheck/acknowledgement-20261128.md) |
 | 2026-11-28 | Report repository made public — **a manual visibility change by the reporter, made only after the VulnCheck form was submitted**; nothing was published automatically. The repo was private for the whole audit and the vendor correspondence, so none of this pack existed publicly before the submission | GitHub repository visibility; reporter |
 
 Vendor channels, in order: `hello@zach.dev` (published address, used) and GitHub private vulnerability reporting as a fallback. The vendor email is archived byte-for-byte, so its message ID and content can be checked rather than taken on trust.
