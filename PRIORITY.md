@@ -30,7 +30,8 @@ the research even if the same issue is reported again.
 ## Independent timestamps
 
 - Wayback Machine snapshot 2026-12-02T20:26:29Z: <https://web.archive.org/web/20261202202629/https://github.com/Teycir/markdownify-mcp-repo-ssrf>
-- Software Heritage save requested 2026-12-02T20:24:56Z; task pending at time of writing: <https://archive.softwareheritage.org/api/1/origin/save/2718652/>
+- Software Heritage full visit 2026-12-02T21:00:19Z: `swh:1:snp:bf362bbe0f3379f58ad31a8d38deea90c4dc50c5` — <https://archive.softwareheritage.org/swh:1:snp:bf362bbe0f3379f58ad31a8d38deea90c4dc50c5>
+- Archived Wayback capture committed under `priority-anchors/` (sha256 pinned in `priority-anchors/VERIFY.md`); its SHA-1 Base32 equals the CDX digest `4WDEEONVECJMHMKNWJCX2EWSIKJ5DDAG`.
 
 ## Not claimed
 
