@@ -37,6 +37,7 @@ Verified 2026-12-02T17:58:34Z against upstream `main` `c41b5e84d7b1b4821fee59d3b
 - Advisory states "first reporters by vector": P0LESTAR overall SSRF (2025-10-07), YLChen-007 DNS (2026-04-05), zhijiewong `[::1]` (2026-05-23), tonghuaroot IPv4-mapped (2026-06-25), ether-btc scp-style + PR #135 (2026-08-29).
 - Fix work predates this report: PR #104 opened 2026-05-18, issue #112 2026-06-03, PR #135 2026-08-29. PR #155 is explicitly stacked on #104.
 - CVE reserved 2026-11-26T00:20:48Z and published 01:37:13Z, after GHSA publication (2026-11-25T21:24:37Z) and before our VulnCheck filing (2026-11-28 12:05). The CNA record therefore derives from the vendor advisory, not from this submission.
+- The 2026-11-28 acknowledgement line `CVE: none assigned` refers to case `acd9d6e3…`, not to the ecosystem: CVE-2026-137308 had already been public for two days. VulnCheck's own advisory page is dated 2026-11-26.
 - Our email postdates every credited first report by 3–14 months and duplicates item 3. No reply was received and no credit was given.
 
 Timing is consistent with an in-flight fix being merged the day after the email; available evidence does not establish that the email caused the fix. Credit policy is first-reporter-per-vector, so a late duplicate is not credited.
