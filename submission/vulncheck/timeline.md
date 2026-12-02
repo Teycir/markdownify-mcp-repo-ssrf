@@ -12,6 +12,8 @@
 | 2026-11-27T22:46Z | Deadline passed with no reply recorded — vendor has not acknowledged either finding |
 | 2026-11-28T12:05Z | VulnCheck submission filed (form). Report repo publication and the Vulners CNA email remain outstanding |
 | 2026-11-28 | VulnCheck case `acd9d6e3-802e-4701-934c-7c54324900e8` issued; receipt acknowledged — **logged for review**, investigation pending (`acknowledgement-20261128.md`) |
+| 2026-12-02 | Status/deadline email sent to `disclosure@vulncheck.com`: the case has no CVE reservation and no written status; reply requested by **2026-12-04T12:00:00Z** to confirm/decline/redirect. Assignment only — vendor notification and coordination were handled by the reporter. |
+| 2026-12-04T12:00Z | Stated reply deadline for that status email (no reply recorded) |
 | TBD | CVE/GHSA assignment — _pending_ |
 
 ## Vendor channels

@@ -15,7 +15,7 @@ Form answers used for the VulnCheck web form. One details file per finding (sing
 | Product URL | https://github.com/zcaceres/markdownify-mcp |
 | Tested Version(s) | v1.1.0, commit 024f97cea9a94cd842c445eea4503c442c79bd71 (latest release and HEAD as of 2026-11-24) |
 | Vulnerability Details | submission 1 of 2: paste `details-MARKITDOWNIFY-2026-01.md`; submission 2 of 2: paste `details-MARKITDOWNIFY-2026-02.md`. Replace `<REPORT-REPO-URL>` with public repo URL |
-| Coordinate disclosure? | Yes — VulnCheck handles vendor outreach (vendor has no SECURITY.md; GitHub private reporting only) |
+| Coordinate disclosure? | No — CVE ID only; the reporter handled vendor notification (vendor has no SECURITY.md; GitHub private reporting only). Corrected 2026-12-02: an earlier draft of this row read "Yes — VulnCheck handles vendor outreach", which is not what was submitted. |
 | Already reported to supplier? | Yes — email to hello@zach.dev on 2026-11-24T22:46Z (archived in disclosure/sent/); no acknowledgement after the 72h window. A GitHub private report was drafted but never delivered (API 404) |
 | MITRE w/o response? | No |
 | Already publicly disclosed? | No — report repo made public at submission time as reproduction package |
