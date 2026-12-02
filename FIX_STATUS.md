@@ -22,6 +22,8 @@ Verified 2026-12-02T17:58:34Z against upstream `main` `c41b5e84d7b1b4821fee59d3b
 | 2026-11-25 20:58:17 | PR #155 merged | upstream |
 | 2026-11-25 20:58:19 | Issue #112 (URL destination-validation bypass) closed | upstream |
 | 2026-11-25 21:13:09 | Release **1.2.0** (`decc473a`) ships the fix | upstream |
+| 2026-11-25 21:24:37 | Advisory GHSA-pxwh-pcrm-vrm3 published (item 3 = `validateRepoUrl` repo-path gap) | upstream |
+| 2026-11-26 01:37:13 | CVE-2026-137308 published by VulnCheck CNA, refs `ee00464d` + v1.2.0; finding 01 is covered by it, finding 02 is not | upstream |
 | 2026-11-27 22:46 | Our 72-hour deadline passed; no vendor reply recorded. Fix had shipped ~22 h after the email | this repo |
 | 2026-12-01 21:25:04 | Issue #194 opened for connect-time IP pinning, targeted at v2.0.0 | upstream |
 | 2026-12-02 17:58:34 | Independent re-verification: finding 01 fixed; finding 02 still present (`arrayBuffer()` without timeout or byte cap; only subprocess `maxBuffer` added) | this file |
