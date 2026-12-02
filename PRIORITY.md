@@ -27,6 +27,11 @@ the research even if the same issue is reported again.
 - The commit history of this repository carries the disclosure timeline, and the advisory
   hash above pins the text a CNA can reference.
 
+## Independent timestamps
+
+- Wayback Machine snapshot 2026-12-02T20:26:29Z: <https://web.archive.org/web/20261202202629/https://github.com/Teycir/markdownify-mcp-repo-ssrf>
+- Software Heritage save requested 2026-12-02T20:24:56Z; task pending at time of writing: <https://archive.softwareheritage.org/api/1/origin/save/2718652/\>
+
 ## Not claimed
 
 - No CVE ID, no GHSA, and no vendor acknowledgement of the finding itself.
