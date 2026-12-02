@@ -8,7 +8,7 @@ Channel: GitHub private vulnerability reporting (no SECURITY.md / public email f
 | 1a | zcaceres (vendor) | hello@zach.dev (ProtonMail from Teycir) | Vendor notice + report + evidence | **sent** | 2026-11-24T22:46:26Z | Message-ID `<w0MpniZiaUTWClsMmBTdUp4CCFbiQrv4lAYtbHfrC-rzt_lr2pahFI2okT9puOXLiu8GMwvDp8F0g0ljrjZkTM3nHTWL-q4qk3lI10lwoHQ=@protonmail.com>`; .eml `disclosure/sent/20261124T224626Z-vendor-security-report.eml` sha256 `ddd710fb3aa2c520…` |
 | 1b | zcaceres (vendor) | GitHub private vuln report | Vendor notice + report + evidence | fallback | TBD | paste-ready body advisory/vendor-report.md; web form github.com/zcaceres/markdownify-mcp/security/advisories/new — API 404 |
 | 2 | VulnCheck | web form | CVE assignment request | **submitted**; no CVE reserved | 2026-11-28T12:05Z | Case `acd9d6e3-802e-4701-934c-7c54324900e8`; acknowledgement logged for review (`submission/vulncheck/acknowledgement-20261128.md`) |
-| 3 | VulnCheck | `disclosure@vulncheck.com` | Status + deadline check on the CVE request | sent | 2026-12-02 | Reply requested by 2026-12-04T12:00:00Z; assignment only, no coordination requested. Reply received 2026-12-02; MITRE fallback parked |
+| 3 | VulnCheck | `disclosure@vulncheck.com` | Status + deadline check on the CVE request | sent | 2026-12-02 | Reply requested by 2026-12-04T12:00:00Z; assignment only, no coordination requested. Reply received 2026-12-02; no reply sent — MITRE CNA-LR submission proceeds 2026-12-04T12:00Z, quoting this reply |
 | 4 | Vulners (CNA) | cna@vulners.com | CVE ID request | pending | TBD | Message-ID TBD; `submission/vulners/` |
 
 ## Sent package
