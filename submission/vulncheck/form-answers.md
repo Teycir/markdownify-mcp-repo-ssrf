@@ -18,11 +18,11 @@ Form answers used for the VulnCheck web form. One details file per finding (sing
 | Coordinate disclosure? | No — CVE ID only; the reporter handled vendor notification (vendor has no SECURITY.md; GitHub private reporting only). Corrected 2026-12-02: an earlier draft of this row read "Yes — VulnCheck handles vendor outreach", which is not what was submitted. |
 | Already reported to supplier? | Yes — email to hello@zach.dev on 2026-11-24T22:46Z (archived in disclosure/sent/); no acknowledgement after the 72h window. A GitHub private report was drafted but never delivered (API 404) |
 | MITRE w/o response? | No |
-| Already publicly disclosed? | No — report repo made public at submission time as reproduction package |
+| Already publicly disclosed? | **Yes** — the report repository was opened to the public at submission time and carries the advisory plus reproduction package; public since 2026-11-28. (Corrected 2026-12-02: this row previously read "No", which contradicted the answer actually submitted.) |
 | Generated with AI? | Yes — LLM assistant used for analysis/drafting; reporter executed and verified the PoC live |
 | Validated on production code? | Yes — release v1.1.0 code path, live loopback connection reproduced |
 | Shodan/Fofa | N/A — self-hosted MCP server, no network fingerprint |
-| Plan to publish? | Yes, on/after coordinated disclosure date |
+| Plan to publish? | Already published — report repository public since 2026-11-28 |
 
 ## Case IDs
 
