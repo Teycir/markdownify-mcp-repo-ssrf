@@ -26,7 +26,14 @@ All times UTC, each row naming the artifact that records it. The report reposito
 | 2026-11-24 | Non-blind exfiltration: a bare repo served by `git-http-backend` on `127.0.0.1:18443` was cloned and `secrets.env` came back in the tool output. Negative checks (symlink following, branch-argument injection) clean | `evidence/repomix-exfil-output.md` |
 | 2026-11-24 | Second finding added (MARKITDOWNIFY-2026-02, unbounded fetch/DoS) and the package assembled | `submission/vulncheck/timeline.md` |
 | 2026-11-24 22:46:26 | Vendor notified by email to `hello@zach.dev` from `teycir@protonmail.com`, covering both findings | [`disclosure/sent/20261124T224626Z-vendor-security-report.eml`](disclosure/sent/20261124T224626Z-vendor-security-report.eml) |
-| 2026-11-27 22:46 | 72-hour acknowledgement deadline passed. No reply, acknowledgement, fix or advisory is recorded in this pack | `submission/vulncheck/timeline.md` |
+| 2026-11-25 20:37:41 | Upstream hardening commit `f738d89e` (path resolution, temp-file lifecycle, URL extension parsing) — same fix branch | [f738d89e](https://github.com/zcaceres/markdownify-mcp/commit/f738d89e) |
+| 2026-11-25 20:42:34 | **Fix for this report:** `ac832c22` routes `validateRepoUrl` through `validateUrl` (DNS resolution + IANA reserved-range blocklist) and rejects scp-style `git@host:path`. ~22 h after the email, still no vendor reply | [ac832c22](https://github.com/zcaceres/markdownify-mcp/commit/ac832c22) |
+| 2026-11-25 20:43:49 | PR #155 opened for the fix (`fix/security` branch); merged 20:58:17Z | [PR #155](https://github.com/zcaceres/markdownify-mcp/pull/155) |
+| 2026-11-25 20:58:19 | Upstream issue #112 (URL destination-validation bypass) closed by the merge | [issue #112](https://github.com/zcaceres/markdownify-mcp/issues/112) |
+| 2026-11-25 21:13:09 | Release **1.2.0** ships the fix (`decc473a`) — 16 h before our 72-hour deadline | [decc473a](https://github.com/zcaceres/markdownify-mcp/commit/decc473a) |
+| 2026-12-01 21:25:04 | Upstream opens issue #194 for the residual connect-time IP-pinning gap (DNS rebinding TOCTOU), planned for v2.0.0 | [issue #194](https://github.com/zcaceres/markdownify-mcp/issues/194) |
+| 2026-12-02 17:58:34 | Independent re-verification of 1.2.0: repo-URL SSRF fixed. **MARKITDOWNIFY-2026-02 (DoS) is not fixed** — no fetch timeout or download byte cap; `arrayBuffer()` retained | [`FIX_STATUS.md`](FIX_STATUS.md), `~/BugBounty/fix-status/20261202/175756/` |
+| 2026-11-27 22:46 | 72-hour acknowledgement deadline passed. No vendor acknowledgement or advisory is recorded in this pack; the code fix had already shipped on 2026-11-25. *(Corrected 2026-12-02: the earlier wording said "no fix", which was wrong.)* | `submission/vulncheck/timeline.md`; upstream commits above |
 | 2026-11-28 | Report reviewed; this index, the sourced timeline and the email link added | this README |
 | 2026-11-28 12:05 | Submitted to VulnCheck; case ID `acd9d6e3-802e-4701-934c-7c54324900e8` | [`submission/vulncheck/acknowledgement-20261128.md`](submission/vulncheck/acknowledgement-20261128.md) |
 | 2026-11-28 | VulnCheck acknowledged receipt — "logged for review", investigation pending. No CVE ID assigned | [`submission/vulncheck/acknowledgement-20261128.md`](submission/vulncheck/acknowledgement-20261128.md) |
@@ -88,10 +95,10 @@ safe to call.
 
 | ID | Vulnerability | Severity | CVSS 3.1 | Status |
 |---|---|---|---|---|
-| **MARKITDOWNIFY-2026-01** | **SSRF in `git-repo-to-markdown`** — no private-IP/DNS validation on repo URL; internal git repos readable via tool output | **High** | 7.4 `CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:H/I:N/A:N` | Submitted to VulnCheck 2026-11-28 |
-| **MARKITDOWNIFY-2026-02** | **DoS in URL tools** — unbounded `arrayBuffer()` + no fetch timeout → OOM/hang | **Medium** | 6.5 `CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:N/I:N/A:H` | Submitted to VulnCheck 2026-11-28 |
-| — | scp-style `git@host:path` repo URLs bypass scheme check (related: upstream PR #135, unmerged) | Medium | — | Hardening note — already reported upstream |
-| — | `http://` repo URLs rejected only downstream by repomix, not by markdownify's own validator | Low | — | Hardening note |
+| **MARKITDOWNIFY-2026-01** | **SSRF in `git-repo-to-markdown`** — no private-IP/DNS validation on repo URL; internal git repos readable via tool output | **High** | 7.4 `CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:H/I:N/A:N` | **Fixed in 1.2.0** (`ac832c22`, 2026-11-25); verified 2026-12-02. Submitted to VulnCheck 2026-11-28 |
+| **MARKITDOWNIFY-2026-02** | **DoS in URL tools** — unbounded `arrayBuffer()` + no fetch timeout → OOM/hang | **Medium** | 6.5 `CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:N/I:N/A:H` | **Unfixed in 1.2.0** — `arrayBuffer()` still has no timeout or byte cap (verified 2026-12-02). Submitted to VulnCheck 2026-11-28 |
+| — | scp-style `git@host:path` repo URLs bypass scheme check | Medium | — | **Fixed in 1.2.0** — scp-style rejected by `validateRepoUrl` |
+| — | `http://` repo URLs accepted by markdownify's own validator (`validateUrl` allows `http:` and `https:`) | Low | — | Unchanged — hardening note |
 
 Details, evidence, and PoCs: [`report.md`](report.md) · PoC: [`poc/`](poc/) · Submission drafts: [`submission/`](submission/) · Evidence: [`evidence/`](evidence/)
 
@@ -102,7 +109,7 @@ Details, evidence, and PoCs: [`report.md`](report.md) · PoC: [`poc/`](poc/) · 
 | Target | mcp-markdownify-server (zcaceres/markdownify-mcp) @ `024f97cea9a94cd842c445eea4503c442c79bd71` |
 | Tested version | 1.1.0 (latest release; HEAD == release commit as of 2026-11-24) |
 | Reporter | Teycir (LLM-assisted analysis; exploitation verified live) |
-| Disclosure | Vendor emailed 2026-11-24 (no reply) · VulnCheck case `acd9d6e3-802e-4701-934c-7c54324900e8` (2026-11-28) · Vulners CNA pending |
+| Disclosure | Vendor emailed 2026-11-24 (no reply recorded) · **upstream fix `ac832c22` + release 1.2.0 on 2026-11-25** · VulnCheck case `acd9d6e3-802e-4701-934c-7c54324900e8` (2026-11-28) · Vulners CNA pending |
 
 ## License
 
